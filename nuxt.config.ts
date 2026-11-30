@@ -2,7 +2,7 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@nuxt/ui', '@nuxt/image', '@nuxt/eslint'],
+  modules: ['@nuxt/ui', '@nuxt/image', '@nuxt/eslint', '@nuxt/scripts'],
   css: ['./assets/css/main.css'],
   // The brand palette is light-only. See docs/styling.md.
   ui: {
