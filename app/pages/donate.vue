@@ -28,7 +28,7 @@
       orientation="horizontal"
     >
       <UPageCard variant="subtle" title="Make a donation">
-        <UForm :state="DonationState" class="space-y-4">
+        <UForm :state="DonationState" class="space-y-4" @submit="syncGivebutterParams">
           <!-- Frequency -->
           <UFormField
             name="frequency"
@@ -87,10 +87,8 @@
             label="Donate"
             icon="i-heroicons-heart"
             trailing-icon="i-heroicons-arrow-up-right"
-            data-gb-account="WIDGETACCOUNT_ID"
+            data-gb-account="KiqyxWw4AIwqR0Pk"
             data-gb-campaign="QeMcny"
-            :frequency="DonationState.frequency"
-            :amount="finalAmount"
           />
         </UForm>
       </UPageCard>
@@ -177,6 +175,16 @@
 <script lang="ts" setup>
   import type { BlogPostProps, ButtonProps, PageFeatureProps, RadioGroupItem } from '@nuxt/ui'
 
+  // Load givebutter script
+  const givebutterLoaded = ref(false)
+  useScript({
+    src: 'https://widgets.givebutter.com/latest.umd.cjs?acct=KiqyxWw4AIwqR0Pk&p=other',
+    async: true,
+    onload: () => {
+      givebutterLoaded.value = true
+    },
+  })
+
   interface DonationForm {
     frequency: 'one-time' | 'monthly'
     preset: number | 'custom'
@@ -193,6 +201,34 @@
     return DonationState.preset === 'custom'
       ? (DonationState.customAmount ?? 0)
       : DonationState.preset
+  })
+
+  type GivebutterButtonElement = HTMLElement & {
+    analytics?: {
+      set: (key: string, value: string) => void
+      remove?: (key: string) => void
+    }
+  }
+
+  // Givebutter's data-gb-* trigger ignores custom HTML attributes for amount/frequency,
+  // but its modal reads them from the widget's analytics store when opening.
+  const syncGivebutterParams = () => {
+    if (!import.meta.client) return
+
+    const gbButton = document.querySelector<GivebutterButtonElement>('givebutter-button')
+    if (!gbButton?.analytics) return
+
+    if (finalAmount.value > 0) {
+      gbButton.analytics.set('amount', String(finalAmount.value))
+    } else {
+      gbButton.analytics.remove?.('amount')
+    }
+
+    gbButton.analytics.set('frequency', DonationState.frequency === 'monthly' ? 'monthly' : 'once')
+  }
+
+  watch([givebutterLoaded, finalAmount, () => DonationState.frequency], syncGivebutterParams, {
+    flush: 'post',
   })
 
   const frequencies = ref<RadioGroupItem[]>([
