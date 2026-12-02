@@ -1,370 +1,6 @@
-<template>
-  <div class="bg-cream text-ink min-h-screen">
-    <section class="bg-forest flex min-h-[420px] flex-col justify-between pt-20 pb-0 text-center">
-      <div class="mx-auto max-w-7xl px-4">
-        <p class="text-gold-light text-xs font-semibold tracking-widest">RESOURCE HUB</p>
-        <h1 class="text-paper mt-4 text-5xl">Find support that fits your needs.</h1>
-        <p class="text-mist mx-auto mt-6 max-w-2xl">
-          Explore mental health and wellness resources, search local services, or use the map to
-          discover support near you.
-        </p>
-      </div>
-      <div class="bg-red-700 px-4 py-2 text-xs font-semibold text-white">
-        <div class="flex items-center justify-center gap-1.5 text-center">
-          <!-- Phone Icon -->
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-3.5 w-3.5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-            />
-          </svg>
-          <span>In crisis?</span>
-          <a href="tel:988" class="font-bold underline hover:text-red-100">Call or text 988</a>
-          <span class="mx-1">|</span>
-          <a href="sms:741741?body=HOME" class="font-bold underline hover:text-red-100"
-            >Text HOME to 741741</a
-          >
-        </div>
-      </div>
-    </section>
-
-    <!-- DIRECTORY SEARCH -->
-    <div class="mx-auto mt-20 max-w-7xl px-4">
-      <h2 class="text-gold-deep text-4xl">Browse the directory</h2>
-      <section class="bg-cream-light border-line mt-6 rounded-2xl border p-8">
-        <h3 class="text-forest-deep text-2xl">Search the directory</h3>
-        <p class="text-ink-muted mt-1 text-sm">
-          Search by organization, service, specialty, or keyword.
-        </p>
-        <div class="mt-5 flex gap-3">
-          <UInput
-            v-model="keyword"
-            placeholder="Search resources..."
-            class="flex-1"
-            :ui="fieldUi"
-          />
-          <UButton class="bg-forest text-paper hover:bg-forest-deep">Search</UButton>
-        </div>
-        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <UInput v-model="zip" placeholder="ZIP code" :ui="fieldUi" />
-          <USelect v-model="specialty" :items="specialties" :ui="fieldUi" />
-          <USelect v-model="insurance" :items="insuranceOptions" :ui="fieldUi" />
-          <USelect v-model="careType" :items="careTypes" :ui="fieldUi" />
-        </div>
-
-        <div class="border-line mt-5 border-t pt-4">
-          <button
-            type="button"
-            class="text-forest-deep hover:text-gold-deep flex w-full items-center justify-between gap-3 text-left text-sm font-semibold transition-colors"
-            :aria-expanded="moreOpen"
-            aria-controls="more-options"
-            @click="moreOpen = !moreOpen"
-          >
-            <span class="flex items-center gap-2">
-              More options
-              <span
-                v-if="selected.length"
-                class="bg-forest text-paper rounded-full px-2 py-0.5 text-xs"
-              >
-                {{ selected.length }} selected
-              </span>
-            </span>
-            <svg
-              class="size-5 transition-transform duration-200"
-              :class="moreOpen ? 'rotate-180' : ''"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 8l5 5 5-5" />
-            </svg>
-          </button>
-          <div v-show="moreOpen" id="more-options" class="mt-4">
-            <div class="flex items-baseline justify-between gap-2">
-              <p class="text-forest-deep text-sm font-semibold">
-                What's going on? <span class="text-ink-muted font-normal">(pick all that fit)</span>
-              </p>
-              <button
-                v-if="selected.length"
-                type="button"
-                class="text-gold-deep hover:text-forest-deep text-xs font-semibold"
-                @click="selected = []"
-              >
-                Clear all
-              </button>
-            </div>
-
-            <div class="mt-3 flex flex-wrap gap-2">
-              <button
-                v-for="option in concerns"
-                :key="option"
-                type="button"
-                :aria-pressed="selected.includes(option)"
-                class="rounded-full border px-4 py-2 text-sm transition-colors"
-                :class="
-                  selected.includes(option)
-                    ? 'border-forest bg-forest text-paper'
-                    : 'border-line bg-cream text-ink hover:bg-sage-light'
-                "
-                @click="toggle(option)"
-              >
-                {{ option }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- RESOURCE CARDS FLEX CONTAINER -->
-    <section class="mx-auto mt-10 max-w-7xl px-4 pb-16">
-      <p class="text-ink-muted text-sm">Showing {{ paged.length }} of {{ resources.length }}</p>
-
-      <!-- Bulletproof Flex layout locking cards to max 3 per row -->
-      <div class="mt-4 flex flex-wrap justify-center gap-6">
-        <article
-          v-for="item in paged"
-          :key="item.id"
-          class="bg-cream-light border-line flex w-full flex-col rounded-2xl border p-6 shadow-sm md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
-        >
-          <div>
-            <span
-              class="bg-sage-light text-forest-deep inline-block rounded-full px-3 py-1 text-xs font-semibold"
-            >
-              {{ item.category }}
-            </span>
-          </div>
-
-          <h3 class="text-forest-deep mt-3 font-serif text-xl">{{ item.name }}</h3>
-          <p class="text-ink mt-2 text-sm leading-relaxed">{{ item.description }}</p>
-
-          <dl class="text-ink-muted mt-4 space-y-2 text-sm">
-            <p><span class="text-ink font-semibold">Who it's for:</span> {{ item.audience }}</p>
-            <p><span class="text-ink font-semibold">Cost:</span> {{ item.cost }}</p>
-
-            <!-- Phone number (only shows if item.phoneNumber exists) -->
-            <div v-if="item.phoneNumber" class="pt-1">
-              <a
-                :href="`tel:${item.phoneNumber.replace(/\D/g, '')}`"
-                class="text-forest-deep hover:text-gold-deep inline-flex items-center gap-1.5 text-sm font-semibold"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-4 w-4 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                  />
-                </svg>
-                {{ item.phoneNumber }}
-              </a>
-            </div>
-
-            <!-- Website Link -->
-            <div v-if="item.website" class="pt-1">
-              <a
-                :href="item.website"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-forest-deep hover:text-gold-deep inline-flex max-w-full items-center gap-1.5 truncate text-sm font-semibold underline"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="h-4 w-4 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
-                  />
-                </svg>
-                {{ item.website.replace('https://', '').replace('www.', '') }}
-              </a>
-            </div>
-          </dl>
-
-          <div class="bg-sage-light mt-4 rounded-lg p-3">
-            <p class="text-gold-deep text-xs font-semibold tracking-widest uppercase">
-              Good fit if...
-            </p>
-            <p class="text-ink mt-1 text-sm">{{ item.goodFit }}</p>
-          </div>
-
-          <div class="mt-auto flex gap-2 pt-5">
-            <UButton :to="item.website" target="_blank" variant="outline" color="primary" size="sm">
-              Website
-            </UButton>
-          </div>
-        </article>
-      </div>
-
-      <div v-if="resources.length > perPage" class="mt-8 flex justify-center">
-        <UPagination v-model:page="page" :total="resources.length" :items-per-page="perPage" />
-      </div>
-    </section>
-
-    <!-- LEARN: Guide / Wellness Tool tabs -->
-    <section class="mx-auto max-w-7xl px-4 pt-12">
-      <h2 class="text-forest-deep text-3xl">Learn and care for yourself</h2>
-      <p class="text-ink-muted mt-2">Read a guide, or try a wellness tool.</p>
-
-      <nav class="border-line mt-8 flex border-b" role="tablist">
-        <button
-          v-for="tab in tabs"
-          :key="tab.id"
-          type="button"
-          role="tab"
-          :aria-selected="activeTab === tab.id"
-          class="-mb-px flex-1 cursor-pointer border-b-[3px] py-3 text-center text-sm transition-colors"
-          :class="
-            activeTab === tab.id
-              ? 'border-forest text-forest-deep font-semibold'
-              : 'text-ink-muted hover:text-forest-deep border-transparent font-medium'
-          "
-          @click="activeTab = tab.id"
-        >
-          {{ tab.label }}
-        </button>
-      </nav>
-    </section>
-
-    <!-- GUIDE TAB -->
-    <div v-if="activeTab === 'guide'">
-      <section class="mx-auto max-w-7xl px-4 pt-10 pb-20">
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <article
-            v-for="guide in guides"
-            :key="guide.title"
-            class="bg-cream-light border-line border-l-forest flex flex-col rounded-2xl border border-l-4 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
-          >
-            <p class="text-gold-deep text-xs font-semibold tracking-widest uppercase">
-              {{ guide.category }}
-            </p>
-            <h3 class="text-forest-deep mt-2 text-lg leading-snug">{{ guide.title }}</h3>
-            <p class="text-ink-muted mt-2 text-sm leading-relaxed">{{ guide.description }}</p>
-
-            <div class="mt-auto pt-5">
-              <UButton
-                v-if="guide.href"
-                :to="guide.href"
-                external
-                color="primary"
-                variant="outline"
-                size="sm"
-              >
-                Read the guide
-              </UButton>
-            </div>
-          </article>
-        </div>
-      </section>
-    </div>
-
-    <!-- WELLNESS TOOL TAB -->
-    <div v-else>
-      <div class="mx-auto max-w-7xl space-y-12 px-4 pt-10 pb-20">
-        <!-- Coping strategies -->
-        <section>
-          <h2 class="text-forest-deep mb-4 text-xl">Coping strategies</h2>
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <article v-for="tip in coping" :key="tip.title" :class="cardClass">
-              <h3 :class="cardTitle">{{ tip.title }}</h3>
-              <p class="text-ink-muted mt-2 text-sm leading-relaxed">{{ tip.text }}</p>
-            </article>
-
-            <!-- Breathing timer -->
-            <article :class="cardClass">
-              <h3 :class="cardTitle">Breathing timer</h3>
-              <p class="text-forest mt-2 font-serif text-4xl font-bold" aria-live="polite">
-                {{ count }}
-              </p>
-              <UButton color="primary" class="mt-3" :disabled="breathing" @click="startBreath">
-                {{ breathing ? 'Breathe...' : 'Start 4-count breath' }}
-              </UButton>
-            </article>
-          </div>
-        </section>
-
-        <!-- Self care toolkit -->
-        <section>
-          <h2 class="text-forest-deep mb-4 text-xl">Self care toolkit</h2>
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <article :class="cardClass">
-              <h3 :class="cardTitle">Daily checklist</h3>
-              <ul class="mt-3 space-y-2">
-                <li v-for="(item, i) in checklist" :key="item.label">
-                  <UCheckbox v-model="checklist[i]!.done" :label="item.label" />
-                </li>
-              </ul>
-              <p class="text-ink-muted mt-3 text-xs">
-                {{ doneCount }} of {{ checklist.length }} done
-              </p>
-            </article>
-
-            <article :class="cardClass">
-              <h3 :class="cardTitle">Mood check-in</h3>
-              <div class="mt-3 flex flex-wrap gap-2">
-                <button
-                  v-for="(mood, i) in moods"
-                  :key="i"
-                  type="button"
-                  class="size-11 rounded-full border text-xl transition"
-                  :class="
-                    selectedMood === i
-                      ? 'border-forest bg-sage-light ring-forest ring-2'
-                      : 'border-line bg-cream hover:bg-sage-light'
-                  "
-                  :aria-pressed="selectedMood === i"
-                  @click="selectedMood = i"
-                >
-                  {{ mood }}
-                </button>
-              </div>
-              <p v-if="selectedMood !== null" class="text-ink-muted mt-3 text-sm">
-                Thank you for being honest. Consider reaching out to someone you trust.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <!-- Mental Health 101 -->
-        <section>
-          <h2 class="text-forest-deep mb-4 text-xl">Mental Health 101</h2>
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <article v-for="item in basics" :key="item.title" :class="cardClass">
-              <h3 :class="cardTitle">{{ item.title }}</h3>
-              <p class="text-ink-muted mt-2 text-sm leading-relaxed">{{ item.text }}</p>
-            </article>
-          </div>
-        </section>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
+  import '~/assets/css/resource_page.css'
+
   const tabs = [
     { id: 'guide', label: 'Guide' },
     { id: 'tool', label: 'Wellness Tool' },
@@ -389,7 +25,7 @@
       : [...selected.value, option]
   }
 
-  const perPage = 6 // Set to 6 to display 2 clean rows of 3 columns
+  const perPage = 6
   const page = ref(1)
 
   const specialties = [
@@ -417,7 +53,20 @@
     'Not sure yet, just need help finding care',
   ]
 
-  const resources = [
+  interface ResourceItem {
+    id: number
+    category: string
+    subCategory?: string
+    name: string
+    description: string
+    audience: string
+    cost: string
+    goodFit: string
+    phoneNumber?: string
+    website: string
+  }
+
+  const resources: ResourceItem[] = [
     {
       id: 1,
       category: 'For Black Men',
@@ -518,7 +167,7 @@
       description:
         'Providing adolescent-focused healthcare including mental health counseling, support groups, and wellness education for teens in Dallas.',
       audience: 'Teens (ages 12-18) in the Dallas area needing mental health support',
-      cost: ': Sliding scale — accepts most insurance',
+      cost: 'Sliding scale — accepts most insurance',
       goodFit:
         "You're a teen looking for a safe space to talk about what you're going through, or a parent seeking support for your teen.",
       website: 'https://www.teenhealthconnection.org/',
@@ -636,3 +285,366 @@
   const moods = ['😞', '😕', '😐', '🙂', '😄']
   const selectedMood = ref<number | null>(null)
 </script>
+
+<template>
+  <div class="resource-page bg-cream text-ink min-h-screen">
+    <section class="bg-forest flex flex-col justify-between text-center">
+      <div class="mx-auto max-w-4xl px-4 pt-14 pb-10 sm:px-6 sm:pt-16 sm:pb-12">
+        <p class="text-gold-light text-xs font-semibold tracking-widest uppercase">Resource Hub</p>
+        <h1 class="text-paper mt-2 text-3xl leading-tight sm:text-4xl lg:text-5xl">
+          Find support that fits your needs.
+        </h1>
+        <p class="text-mist mx-auto mt-3 max-w-xl text-sm leading-relaxed sm:text-base">
+          Explore mental health and wellness resources, search local services, or use the map to
+          discover support near you.
+        </p>
+      </div>
+      <div class="bg-red-700 px-4 py-2 text-xs font-semibold text-white">
+        <div class="flex items-center justify-center gap-1.5 text-center">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-3.5 w-3.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+            />
+          </svg>
+          <span>In crisis?</span>
+          <a href="tel:988" class="font-bold underline hover:text-red-100">Call or text 988</a>
+          <span class="mx-1">|</span>
+          <a href="sms:741741?body=HOME" class="font-bold underline hover:text-red-100"
+            >Text HOME to 741741</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <div class="mx-auto mt-12 max-w-6xl px-4 sm:px-6">
+      <h2 class="text-gold-deep text-2xl sm:text-3xl">Browse the directory</h2>
+      <section class="bg-cream-light border-line mt-4 rounded-2xl border p-5 sm:p-6">
+        <h3 class="text-forest-deep text-lg font-semibold sm:text-xl">Search the directory</h3>
+        <p class="text-ink-muted mt-1 text-sm">
+          Search by organization, service, specialty, or keyword.
+        </p>
+        <div class="mt-4 flex gap-3">
+          <UInput
+            v-model="keyword"
+            placeholder="Search resources..."
+            class="flex-1"
+            :ui="fieldUi"
+          />
+          <UButton class="bg-forest text-paper hover:bg-forest-deep">Search</UButton>
+        </div>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <UInput v-model="zip" placeholder="ZIP code" :ui="fieldUi" />
+          <USelect v-model="specialty" :items="specialties" :ui="fieldUi" />
+          <USelect v-model="insurance" :items="insuranceOptions" :ui="fieldUi" />
+          <USelect v-model="careType" :items="careTypes" :ui="fieldUi" />
+        </div>
+
+        <div class="border-line mt-4 border-t pt-3">
+          <button
+            type="button"
+            class="text-forest-deep hover:text-gold-deep flex w-full items-center justify-between gap-3 text-left text-sm font-semibold transition-colors"
+            :aria-expanded="moreOpen"
+            aria-controls="more-options"
+            @click="moreOpen = !moreOpen"
+          >
+            <span class="flex items-center gap-2">
+              More options
+              <span
+                v-if="selected.length"
+                class="bg-forest text-paper rounded-full px-2 py-0.5 text-xs"
+              >
+                {{ selected.length }} selected
+              </span>
+            </span>
+            <svg
+              class="size-5 transition-transform duration-200"
+              :class="moreOpen ? 'rotate-180' : ''"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 8l5 5 5-5" />
+            </svg>
+          </button>
+          <div v-show="moreOpen" id="more-options" class="mt-4">
+            <div class="flex items-baseline justify-between gap-2">
+              <p class="text-forest-deep text-sm font-semibold">
+                What's going on? <span class="text-ink-muted font-normal">(pick all that fit)</span>
+              </p>
+              <button
+                v-if="selected.length"
+                type="button"
+                class="text-gold-deep hover:text-forest-deep text-xs font-semibold"
+                @click="selected = []"
+              >
+                Clear all
+              </button>
+            </div>
+
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button
+                v-for="option in concerns"
+                :key="option"
+                type="button"
+                :aria-pressed="selected.includes(option)"
+                class="rounded-full border px-3.5 py-1.5 text-xs transition-colors sm:text-sm"
+                :class="
+                  selected.includes(option)
+                    ? 'border-forest bg-forest text-paper'
+                    : 'border-line bg-cream text-ink hover:bg-sage-light'
+                "
+                @click="toggle(option)"
+              >
+                {{ option }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="mx-auto mt-8 max-w-6xl px-4 pb-12 sm:px-6">
+      <p class="text-ink-muted text-sm">Showing {{ paged.length }} of {{ resources.length }}</p>
+
+      <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <article
+          v-for="item in paged"
+          :key="item.id"
+          class="bg-cream-light border-line flex flex-col rounded-2xl border p-5 shadow-sm"
+        >
+          <div>
+            <span
+              class="bg-sage-light text-forest-deep inline-block rounded-full px-3 py-1 text-xs font-semibold"
+            >
+              {{ item.category }}
+            </span>
+          </div>
+
+          <h3 class="text-forest-deep mt-3 font-serif text-lg sm:text-xl">{{ item.name }}</h3>
+          <p class="text-ink mt-2 text-sm leading-relaxed">{{ item.description }}</p>
+
+          <dl class="text-ink-muted mt-4 space-y-2 text-sm">
+            <p><span class="text-ink font-semibold">Who it's for:</span> {{ item.audience }}</p>
+            <p><span class="text-ink font-semibold">Cost:</span> {{ item.cost }}</p>
+
+            <div v-if="item.phoneNumber" class="pt-1">
+              <a
+                :href="`tel:${item.phoneNumber.replace(/\D/g, '')}`"
+                class="text-forest-deep hover:text-gold-deep inline-flex items-center gap-1.5 text-sm font-semibold"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                  />
+                </svg>
+                {{ item.phoneNumber }}
+              </a>
+            </div>
+
+            <div v-if="item.website" class="pt-1">
+              <a
+                :href="item.website"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-forest-deep hover:text-gold-deep inline-flex max-w-full items-center gap-1.5 truncate text-sm font-semibold underline"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                  />
+                </svg>
+                {{ item.website.replace('https://', '').replace('www.', '') }}
+              </a>
+            </div>
+          </dl>
+
+          <div class="bg-sage-light mt-4 rounded-lg p-3">
+            <p class="text-gold-deep text-xs font-semibold tracking-widest uppercase">
+              Good fit if...
+            </p>
+            <p class="text-ink mt-1 text-sm">{{ item.goodFit }}</p>
+          </div>
+
+          <div class="mt-auto flex gap-2 pt-4">
+            <UButton :to="item.website" target="_blank" variant="outline" color="primary" size="sm">
+              Website
+            </UButton>
+          </div>
+        </article>
+      </div>
+
+      <div v-if="resources.length > perPage" class="mt-8 flex justify-center">
+        <UPagination v-model:page="page" :total="resources.length" :items-per-page="perPage" />
+      </div>
+    </section>
+
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <hr class="section-divider border-t" />
+    </div>
+
+    <section class="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
+      <h2 class="text-forest-deep text-2xl sm:text-3xl">Learn and care for yourself</h2>
+      <p class="text-ink-muted mt-1.5 text-sm sm:text-base">
+        Read a guide, or try a wellness tool.
+      </p>
+
+      <nav class="border-line mt-6 flex border-b" role="tablist">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          type="button"
+          role="tab"
+          :aria-selected="activeTab === tab.id"
+          class="-mb-px flex-1 cursor-pointer border-b-[3px] py-3 text-center text-sm transition-colors"
+          :class="
+            activeTab === tab.id
+              ? 'border-forest text-forest-deep font-semibold'
+              : 'text-ink-muted hover:text-forest-deep border-transparent font-medium'
+          "
+          @click="activeTab = tab.id"
+        >
+          {{ tab.label }}
+        </button>
+      </nav>
+    </section>
+
+    <div v-if="activeTab === 'guide'">
+      <section class="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <article
+            v-for="guide in guides"
+            :key="guide.title"
+            class="bg-cream-light border-line border-l-forest flex flex-col rounded-2xl border border-l-4 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+          >
+            <p class="text-gold-deep text-xs font-semibold tracking-widest uppercase">
+              {{ guide.category }}
+            </p>
+            <h3 class="text-forest-deep mt-2 text-base leading-snug font-semibold">
+              {{ guide.title }}
+            </h3>
+            <p class="text-ink-muted mt-2 text-sm leading-relaxed">{{ guide.description }}</p>
+
+            <div class="mt-auto pt-4">
+              <UButton
+                v-if="guide.href"
+                :to="guide.href"
+                external
+                color="primary"
+                variant="outline"
+                size="sm"
+              >
+                Read the guide
+              </UButton>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <div v-else>
+      <div class="mx-auto max-w-6xl space-y-10 px-4 pt-8 pb-16 sm:px-6">
+        <section>
+          <h2 class="text-forest-deep mb-4 text-xl">Coping strategies</h2>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <article v-for="tip in coping" :key="tip.title" :class="cardClass">
+              <h3 :class="cardTitle">{{ tip.title }}</h3>
+              <p class="text-ink-muted mt-2 text-sm leading-relaxed">{{ tip.text }}</p>
+            </article>
+
+            <article :class="cardClass">
+              <h3 :class="cardTitle">Breathing timer</h3>
+              <p class="text-forest mt-2 font-serif text-3xl font-bold" aria-live="polite">
+                {{ count }}
+              </p>
+              <UButton color="primary" class="mt-3" :disabled="breathing" @click="startBreath">
+                {{ breathing ? 'Breathe...' : 'Start 4-count breath' }}
+              </UButton>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="text-forest-deep mb-4 text-xl">Self care toolkit</h2>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <article :class="cardClass">
+              <h3 :class="cardTitle">Daily checklist</h3>
+              <ul class="mt-3 space-y-2">
+                <li v-for="(item, i) in checklist" :key="item.label">
+                  <UCheckbox v-model="checklist[i]!.done" :label="item.label" />
+                </li>
+              </ul>
+              <p class="text-ink-muted mt-3 text-xs">
+                {{ doneCount }} of {{ checklist.length }} done
+              </p>
+            </article>
+
+            <article :class="cardClass">
+              <h3 :class="cardTitle">Mood check-in</h3>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button
+                  v-for="(mood, i) in moods"
+                  :key="i"
+                  type="button"
+                  class="size-11 rounded-full border text-xl transition"
+                  :class="
+                    selectedMood === i
+                      ? 'border-forest bg-sage-light ring-forest ring-2'
+                      : 'border-line bg-cream hover:bg-sage-light'
+                  "
+                  :aria-pressed="selectedMood === i"
+                  @click="selectedMood = i"
+                >
+                  {{ mood }}
+                </button>
+              </div>
+              <p v-if="selectedMood !== null" class="text-ink-muted mt-3 text-sm">
+                Thank you for being honest. Consider reaching out to someone you trust.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="text-forest-deep mb-4 text-xl">Mental Health 101</h2>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <article v-for="item in basics" :key="item.title" :class="cardClass">
+              <h3 :class="cardTitle">{{ item.title }}</h3>
+              <p class="text-ink-muted mt-2 text-sm leading-relaxed">{{ item.text }}</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</template>
