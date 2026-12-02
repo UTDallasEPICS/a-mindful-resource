@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import EventRsvpAction from '../../components/events/EventRsvpAction.vue'
+
   type EventItem = {
     id: string
     title: string
@@ -6,7 +8,12 @@
     date: string | Date
     location: string
     description: string | null
+    registrationType: 'native' | 'external' | 'none'
     registrationUrl: string | null
+    capacity: number | null
+    confirmedCount: number
+    remainingCapacity: number | null
+    full: boolean
   }
 
   const {
@@ -67,9 +74,7 @@
 
           <div class="overflow-hidden rounded-2xl border border-forest-line bg-forest-deep">
             <!-- Replace this placeholder with an approved community photo -->
-            <div
-              class="flex aspect-[4/3] flex-col items-center justify-center gap-4 p-8 text-center"
-            >
+            <div class="flex aspect-4/3 flex-col items-center justify-center gap-4 p-8 text-center">
               <UIcon name="i-lucide-users-round" class="size-16 text-gold-light" />
               <p class="font-serif text-2xl font-bold text-paper">Community. Connection. Care.</p>
               <p class="max-w-xs text-sm leading-relaxed text-mist">
@@ -150,16 +155,7 @@
                   Learn More
                 </UButton>
 
-                <UButton
-                  v-if="event.registrationUrl"
-                  :to="event.registrationUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  color="neutral"
-                  variant="outline"
-                >
-                  RSVP
-                </UButton>
+                <EventRsvpAction :event="event" />
               </div>
             </div>
           </UCard>
