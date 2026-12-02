@@ -2,8 +2,12 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@nuxt/ui', '@nuxt/image', '@nuxt/eslint'],
+  modules: ['@nuxt/ui', '@nuxt/image', '@nuxt/eslint', '@nuxt/scripts'],
   css: ['./assets/css/main.css', './assets/css/resource_page.css'],
+  // The brand palette is light-only. See docs/styling.md.
+  ui: {
+    colorMode: false,
+  },
   // Prettier owns formatting; ESLint handles logic only (no stylistic rules).
   eslint: {
     config: {
@@ -14,10 +18,6 @@ export default defineNuxtConfig({
   routeRules: {
     '/': { redirect: '/home' },
     '/resources': { redirect: '/resource' },
-  },
-
-  ui: {
-    colorMode: false,
   },
 
   // Surface TypeScript errors in the terminal during `nuxt dev`. Not during

@@ -1,20 +1,50 @@
 import { authClient } from '../utils/auth-client'
 
+// pages that don't require a session
+const PUBLIC_PAGES = [
+  '/',
+  '/home',
+  '/auth',
+  '/village',
+  '/the-village',
+  '/about',
+  '/programs',
+  '/events',
+  '/resource',
+  '/resources',
+  '/guides',
+  '/donate',
+]
+
 export default defineNuxtRouteMiddleware(async (to) => {
+  // Public sections that visitors can access without logging in.
+  // Matches the section root and everything under it, with or without a trailing slash.
+  const publicPrefixes = ['/events', '/about', '/programs']
+  const path = to.path.replace(/\/+$/, '') || '/'
+
+  if (publicPrefixes.some((p) => path === p || path.startsWith(p + '/'))) {
+    return
+  }
+
   const { data: session } = await authClient.useSession(useFetch)
 
-  const publicRoutes = ['/', '/auth', '/resource', '/home']
-  const isPublic = publicRoutes.includes(to.path) || to.path.startsWith('/guides/')
+  const isPublic = PUBLIC_PAGES.some(
+    (p) => to.path === p || to.path.startsWith(`${p}/`)
+  )
 
   if (session.value) {
     // logged in: keep them off the login page
     if (to.path === '/auth') {
-      return navigateTo('/resource')
+      const redirect = (to.query.redirect as string) || '/'
+      return navigateTo(redirect)
     }
   } else {
     // logged out: only public pages are allowed
     if (!isPublic) {
-      return navigateTo('/auth')
+      return navigateTo({
+        path: '/auth',
+        query: to.path !== '/' ? { redirect: to.fullPath } : undefined,
+      })
     }
   }
 })
