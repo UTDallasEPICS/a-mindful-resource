@@ -45,22 +45,24 @@
       id: string
       title: string
       category: string
-      date: string
-      time: string
+      date: string | Date
       location: string
-      registrationUrl?: string
+      registrationUrl: string | null
     }[]
-  >('/api/eventbrite/events', { default: () => [] })
+  >('/api/events', { default: () => [] })
 
   const upcomingCircles = computed(() =>
     (allEvents.value ?? [])
-      .filter((e) => e.category === 'Bro Chill')
+      .filter((e) => e.category.toLowerCase() === 'bro chill')
       .map((e) => ({
         id: e.id,
         title: e.title,
-        date: `${e.date} · ${e.time}`,
+        date: new Date(e.date).toLocaleString(undefined, {
+          dateStyle: 'long',
+          timeStyle: 'short',
+        }),
         location: e.location,
-        eventbriteUrl: e.registrationUrl,
+        registrationUrl: e.registrationUrl,
       }))
   )
 
@@ -233,15 +235,15 @@
             </div>
 
             <UButton
-              v-if="circle.eventbriteUrl"
-              :to="circle.eventbriteUrl"
+              v-if="circle.registrationUrl"
+              :to="circle.registrationUrl"
               target="_blank"
               rel="noopener noreferrer"
               color="primary"
               block
               class="mt-6"
             >
-              RSVP on Eventbrite
+              RSVP
             </UButton>
           </UCard>
         </div>
