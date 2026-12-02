@@ -3,21 +3,24 @@
     id: string
     title: string
     category: string
-    date: string
-    time: string
+    date: string | Date
     location: string
-    description: string
-    image?: string
-    registrationUrl?: string
+    description: string | null
+    registrationUrl: string | null
   }
 
   const {
     data: events,
     status: eventsStatus,
     error: eventsError,
-  } = await useFetch<EventItem[]>('/api/eventbrite/events', {
-    default: () => [],
-  })
+  } = await useFetch<EventItem[]>('/api/events', { default: () => [] })
+
+  function formatEventDate(value: string | Date) {
+    return new Date(value).toLocaleString(undefined, {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    })
+  }
 
   const partnershipEmail = 'partnerships@amindfulresource.org'
 
@@ -108,20 +111,7 @@
             class="overflow-hidden border border-line bg-cream-light"
           >
             <div class="flex h-full flex-col gap-4">
-              <!-- Optional event image -->
-              <div v-if="event.image" class="aspect-video overflow-hidden rounded-lg bg-sage-light">
-                <img
-                  :src="event.image"
-                  :alt="event.title"
-                  class="h-full w-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-
-              <div
-                v-else
-                class="flex aspect-video items-center justify-center rounded-lg bg-sage-light"
-              >
+              <div class="flex aspect-video items-center justify-center rounded-lg bg-sage-light">
                 <UIcon name="i-lucide-calendar-heart" class="size-12 text-forest" />
               </div>
 
@@ -134,7 +124,7 @@
                   {{ event.title }}
                 </h3>
 
-                <p class="mt-3 leading-relaxed text-ink-muted">
+                <p v-if="event.description" class="mt-3 leading-relaxed text-ink-muted">
                   {{ event.description }}
                 </p>
               </div>
@@ -142,7 +132,7 @@
               <div class="space-y-3 text-sm text-ink">
                 <div class="flex items-start gap-2">
                   <UIcon name="i-lucide-calendar-days" class="mt-0.5 size-5 shrink-0 text-forest" />
-                  <span>{{ event.date }} · {{ event.time }}</span>
+                  <span>{{ formatEventDate(event.date) }}</span>
                 </div>
 
                 <div class="flex items-start gap-2">
@@ -153,7 +143,7 @@
 
               <div class="mt-auto flex flex-wrap gap-3 pt-3">
                 <UButton
-                  v-if="event.category === 'Bro Chill'"
+                  v-if="event.category.toLowerCase() === 'bro chill'"
                   to="/events/bro-chill"
                   color="primary"
                 >
@@ -165,15 +155,6 @@
                   :to="event.registrationUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  color="neutral"
-                  variant="outline"
-                >
-                  RSVP
-                </UButton>
-
-                <UButton
-                  v-else-if="event.category === 'Bro Chill'"
-                  to="/events/bro-chill#upcoming-circles"
                   color="neutral"
                   variant="outline"
                 >

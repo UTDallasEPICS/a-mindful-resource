@@ -8,11 +8,11 @@ export default defineEventHandler(async () => {
     .select({
       id: events.id,
       title: events.title,
+      category: events.category,
       description: events.description,
       date: events.date,
       location: events.location,
-      status: events.status,
-      eventbriteUrl: events.eventbriteUrl,
+      registrationUrl: events.registrationUrl,
     })
     .from(events)
     .where(and(eq(events.status, 'Published'), gte(events.date, new Date())))

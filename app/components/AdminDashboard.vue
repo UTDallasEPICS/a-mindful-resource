@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { authClient } from '../utils/auth-client'
   import AdminTabBar from './admin/AdminTabBar.vue'
+  import AdminEventsTab from './admin/AdminEventsTab.vue'
   import AdminVillageVerificationsTab from './admin/AdminVillageVerificationsTab.vue'
 
   interface VillageMemberSummary {
@@ -126,6 +127,8 @@
 
     <!-- Active Tab Content Area -->
     <UContainer class="py-8">
+      <AdminEventsTab v-if="activeTab === 'events'" />
+
       <!-- Village Verifications Tab -->
       <AdminVillageVerificationsTab v-if="activeTab === 'village-verifications'" />
 

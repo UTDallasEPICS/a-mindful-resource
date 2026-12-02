@@ -190,13 +190,14 @@ export const events = sqliteTable('events', {
     .$defaultFn(() => crypto.randomUUID()),
 
   title: text('title').notNull(),
+  category: text('category').notNull().default('Community'),
   description: text('description'),
   date: integer('date', { mode: 'timestamp' }).notNull(),
   location: text('location').notNull(),
   status: text('status', { enum: ['Draft', 'Published'] })
     .notNull()
     .default('Draft'),
-  eventbriteUrl: text('eventbriteUrl'),
+  registrationUrl: text('registrationUrl'),
 
   createdAt: integer('createdAt', { mode: 'timestamp' })
     .notNull()

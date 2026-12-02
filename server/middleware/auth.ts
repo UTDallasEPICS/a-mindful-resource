@@ -5,7 +5,7 @@ import { auth } from '~~/server/utils/auth'
 const PUBLIC_PREFIXES = ['/api/auth', '/api/health', '/api/village']
 
 // Read-only API paths that public pages (e.g. /events) call without a session.
-const PUBLIC_GET_PATHS = ['/api/events', '/api/eventbrite/events']
+const PUBLIC_GET_PATHS = ['/api/events']
 
 // Make the resolved session available to every downstream handler so routes
 // can read event.context.user / event.context.session instead of calling
