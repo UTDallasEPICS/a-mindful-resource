@@ -1,2 +1,64 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
+
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.home-page > section {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.home-page .hero-crisis-bar {
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+.home-page .stats-band {
+  margin-top: 0 !important;
+}
+
+.home-page .stat-item {
+  border-left: 3px solid #1f4535;
+  padding-left: 1rem;
+}
+
+.home-page .program-card {
+  background-color: #ffffff !important;
+  border: 1px solid #e2ddd3;
+  border-right: 5px solid #000000 !important;
+}
+
+.home-page .events-list {
+  border-color: #b8b0a2 !important;
+}
+
+.home-page .impact-inner {
+  padding-top: 3.25rem !important;
+  padding-bottom: 4rem !important;
+}
+
+@media (min-width: 640px) {
+  .home-page .impact-inner {
+    padding-top: 4rem !important;
+    padding-bottom: 4.5rem !important;
+  }
+}
+
+.home-page .impact-grid {
+  margin-top: 1.75rem !important;
+}
+
+.home-page .impact-card {
+  background-color: #163327 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-top: 3px solid #d4a359 !important;
+  border-radius: 0.75rem !important;
+  padding: 1.5rem 1.75rem !important;
+  box-shadow: none !important;
+}
