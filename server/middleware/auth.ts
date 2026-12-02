@@ -6,6 +6,8 @@ const PUBLIC_PREFIXES = ['/api/auth', '/api/health', '/api/village']
 
 // Read-only API paths that public pages (e.g. /events) call without a session.
 const PUBLIC_GET_PATHS = ['/api/events']
+const PUBLIC_GET_PATH_PATTERNS = [/^\/api\/events\/[^/]+\/availability\/?$/]
+const PUBLIC_POST_PATH_PATTERNS = [/^\/api\/events\/[^/]+\/rsvp(?:\/(?:verify|cancel))?\/?$/]
 
 // Make the resolved session available to every downstream handler so routes
 // can read event.context.user / event.context.session instead of calling
@@ -39,12 +41,16 @@ export default defineEventHandler(async (event) => {
     event.context.session = session.session
   } else {
     const isPublicGet =
-      event.method === 'GET' && PUBLIC_GET_PATHS.includes(pathname.replace(/\/+$/, ''))
+      event.method === 'GET' &&
+      (PUBLIC_GET_PATHS.includes(pathname.replace(/\/+$/, '')) ||
+        PUBLIC_GET_PATH_PATTERNS.some((pattern) => pattern.test(pathname)))
+    const isPublicRsvpPost =
+      event.method === 'POST' && PUBLIC_POST_PATH_PATTERNS.some((pattern) => pattern.test(pathname))
     const isPublicPrefix = PUBLIC_PREFIXES.some(
       (p) => pathname === p || pathname.startsWith(p + '/')
     )
 
-    if (!isPublicGet && !isPublicPrefix) {
+    if (!isPublicGet && !isPublicRsvpPost && !isPublicPrefix) {
       throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
     }
   }
