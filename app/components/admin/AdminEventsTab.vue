@@ -7,7 +7,18 @@
     date: string | Date
     location: string
     status: 'Draft' | 'Published'
+    registrationType: 'native' | 'external' | 'none'
+    capacity: number | null
     registrationUrl: string | null
+    confirmedCount: number
+  }
+
+  interface AttendeeRecord {
+    id: string
+    name: string
+    email: string
+    status: 'confirmed' | 'cancelled'
+    createdAt: string | Date
   }
 
   interface EventForm {
@@ -17,6 +28,8 @@
     date: string
     location: string
     status: 'Draft' | 'Published'
+    registrationType: 'native' | 'external' | 'none'
+    capacity: string
     registrationUrl: string
   }
 
@@ -29,6 +42,12 @@
   } = await useFetch<EventRecord[]>('/api/admin/events')
   const saving = ref(false)
   const editingId = ref<string | null>(null)
+  const attendeesEvent = ref<EventRecord | null>(null)
+  const showAttendees = ref(false)
+  const attendees = ref<AttendeeRecord[] | null>(null)
+  const attendeesLoading = ref(false)
+  const attendeeSearch = ref('')
+  const attendeeStatusFilter = ref<'all' | 'confirmed' | 'cancelled'>('all')
   const form = reactive<EventForm>(emptyForm())
 
   function emptyForm(): EventForm {
@@ -39,6 +58,8 @@
       date: '',
       location: '',
       status: 'Draft',
+      registrationType: 'native',
+      capacity: '',
       registrationUrl: '',
     }
   }
@@ -62,6 +83,8 @@
       date: dateInputValue(record.date),
       location: record.location,
       status: record.status,
+      registrationType: record.registrationType,
+      capacity: record.capacity === null ? '' : String(record.capacity),
       registrationUrl: record.registrationUrl ?? '',
     })
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -77,7 +100,11 @@
     try {
       await $fetch(editingId.value ? `/api/admin/events/${editingId.value}` : '/api/admin/events', {
         method: editingId.value ? 'PUT' : 'POST',
-        body: { ...form, date: new Date(form.date).toISOString() },
+        body: {
+          ...form,
+          date: new Date(form.date).toISOString(),
+          capacity: form.capacity === '' ? null : Number(form.capacity),
+        },
       })
       toast.add({ title: editingId.value ? 'Event updated' : 'Event created', color: 'success' })
       resetForm()
@@ -104,6 +131,58 @@
     } catch (err: unknown) {
       toast.add({
         title: 'Could not delete event',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        color: 'error',
+      })
+    }
+  }
+
+  const visibleAttendees = computed(() => {
+    const query = attendeeSearch.value.trim().toLowerCase()
+    return (attendees.value ?? []).filter((attendee) => {
+      if (attendeeStatusFilter.value !== 'all' && attendee.status !== attendeeStatusFilter.value) {
+        return false
+      }
+      if (!query) return true
+      return (
+        attendee.name.toLowerCase().includes(query) || attendee.email.toLowerCase().includes(query)
+      )
+    })
+  })
+
+  async function loadAttendees(record = attendeesEvent.value) {
+    if (!record) return
+    attendeesEvent.value = record
+    showAttendees.value = true
+    attendeesLoading.value = true
+    attendeeSearch.value = ''
+    attendeeStatusFilter.value = 'all'
+    try {
+      attendees.value = await $fetch<AttendeeRecord[]>(`/api/admin/events/${record.id}/rsvps`)
+    } catch (err: unknown) {
+      attendees.value = []
+      toast.add({
+        title: 'Could not load attendees',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        color: 'error',
+      })
+    } finally {
+      attendeesLoading.value = false
+    }
+  }
+
+  async function cancelAttendee(attendee: AttendeeRecord) {
+    const record = attendeesEvent.value
+    if (!record || attendee.status !== 'confirmed') return
+    if (!window.confirm(`Cancel ${attendee.name}'s reservation?`)) return
+
+    try {
+      await $fetch(`/api/admin/events/${record.id}/rsvps/${attendee.id}`, { method: 'PATCH' })
+      toast.add({ title: 'Reservation cancelled', color: 'success' })
+      await Promise.all([loadAttendees(record), refresh()])
+    } catch (err: unknown) {
+      toast.add({
+        title: 'Could not cancel reservation',
         description: err instanceof Error ? err.message : 'Please try again.',
         color: 'error',
       })
@@ -140,10 +219,36 @@
       <UFormField label="Location" required>
         <UInput v-model="form.location" required maxlength="300" class="w-full" />
       </UFormField>
-      <UFormField label="Registration link" class="md:col-span-2">
+      <UFormField label="Registration type" required>
+        <select
+          v-model="form.registrationType"
+          class="w-full rounded-md border border-line bg-cream px-3 py-2 text-sm text-ink"
+        >
+          <option value="native">On-site RSVP</option>
+          <option value="external">External registration</option>
+          <option value="none">No registration required</option>
+        </select>
+      </UFormField>
+      <UFormField v-if="form.registrationType === 'native'" label="Maximum attendees">
+        <UInput
+          v-model="form.capacity"
+          type="number"
+          min="1"
+          step="1"
+          placeholder="Unlimited"
+          class="w-full"
+        />
+      </UFormField>
+      <UFormField
+        v-if="form.registrationType === 'external'"
+        label="Registration link"
+        required
+        class="md:col-span-2"
+      >
         <UInput
           v-model="form.registrationUrl"
           type="url"
+          required
           placeholder="https://..."
           class="w-full"
         />
@@ -214,8 +319,32 @@
             <p class="mt-1 text-sm text-ink-muted">
               {{ displayDate(record.date) }} · {{ record.location }}
             </p>
+            <p class="mt-1 text-xs text-ink-muted">
+              {{
+                record.registrationType === 'native'
+                  ? 'On-site RSVP'
+                  : record.registrationType === 'external'
+                    ? 'External registration'
+                    : 'No registration'
+              }}
+              <span v-if="record.registrationType === 'native'">
+                · {{ record.confirmedCount
+                }}{{ record.capacity === null ? '' : ` / ${record.capacity}` }} confirmed
+                <span v-if="record.capacity !== null"
+                  >· {{ Math.max(record.capacity - record.confirmedCount, 0) }} remaining</span
+                >
+              </span>
+            </p>
           </div>
           <div class="flex shrink-0 gap-2">
+            <UButton
+              v-if="record.registrationType === 'native'"
+              color="neutral"
+              variant="outline"
+              icon="i-lucide-users-round"
+              label="Attendees"
+              @click="loadAttendees(record)"
+            />
             <UButton
               color="neutral"
               variant="outline"
@@ -234,5 +363,74 @@
         </li>
       </ul>
     </section>
+
+    <UModal v-model:open="showAttendees">
+      <template #content>
+        <section class="space-y-5 bg-cream-light p-6" aria-labelledby="attendees-title">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 id="attendees-title" class="font-serif text-xl font-bold text-forest-deep">
+                Attendees
+              </h3>
+              <p class="mt-1 text-sm text-ink-muted">{{ attendeesEvent?.title }}</p>
+            </div>
+            <UBadge color="success" variant="subtle">
+              {{ attendees?.filter((attendee) => attendee.status === 'confirmed').length ?? 0 }}
+              confirmed
+            </UBadge>
+          </div>
+
+          <UInput
+            v-model="attendeeSearch"
+            icon="i-lucide-search"
+            placeholder="Search name or email"
+            aria-label="Search attendees by name or email"
+            class="w-full"
+          />
+
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Filter attendees by status">
+            <UButton
+              v-for="filter in ['all', 'confirmed', 'cancelled'] as const"
+              :key="filter"
+              size="sm"
+              :color="attendeeStatusFilter === filter ? 'primary' : 'neutral'"
+              :variant="attendeeStatusFilter === filter ? 'solid' : 'outline'"
+              :aria-pressed="attendeeStatusFilter === filter"
+              @click="attendeeStatusFilter = filter"
+            >
+              {{ filter === 'all' ? 'All' : filter === 'confirmed' ? 'Confirmed' : 'Cancelled' }}
+            </UButton>
+          </div>
+
+          <p v-if="attendeesLoading" class="py-6 text-sm text-ink-muted">Loading attendees...</p>
+          <p v-else-if="!visibleAttendees.length" class="py-6 text-sm text-ink-muted">
+            No attendees match this search.
+          </p>
+          <ul v-else class="max-h-[55vh] divide-y divide-line overflow-y-auto border-y border-line">
+            <li
+              v-for="attendee in visibleAttendees"
+              :key="attendee.id"
+              class="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div class="min-w-0">
+                <p class="truncate font-medium text-forest-deep">{{ attendee.name }}</p>
+                <p class="truncate text-sm text-ink-muted">{{ attendee.email }}</p>
+                <p class="text-xs text-ink-muted">
+                  {{ displayDate(attendee.createdAt) }} · {{ attendee.status }}
+                </p>
+              </div>
+              <UButton
+                v-if="attendee.status === 'confirmed'"
+                color="error"
+                variant="outline"
+                icon="i-lucide-user-round-x"
+                label="Cancel RSVP"
+                @click="cancelAttendee(attendee)"
+              />
+            </li>
+          </ul>
+        </section>
+      </template>
+    </UModal>
   </div>
 </template>
