@@ -29,6 +29,7 @@
         sizes="100vw md:50vw lg:600px"
         format="webp"
         class="h-auto w-full rounded-lg"
+        :modifiers="{ position: 'top' }"
       />
     </UPageSection>
 
