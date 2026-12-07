@@ -1,5 +1,5 @@
-import nodemailer from 'nodemailer'
 import { env } from './env'
+import { sendEmail } from './email'
 
 interface RsvpEmail {
   to: string
@@ -23,22 +23,12 @@ function escapeHtml(value: string) {
 }
 
 export async function sendRsvpEmail(message: RsvpEmail) {
-  const transporter = nodemailer.createTransport({
-    host: env.EMAIL_HOST,
-    port: 587,
-    secure: false,
-    auth: {
-      user: env.EMAIL_USER,
-      pass: env.EMAIL_PASS.replace(/\s+/g, ''),
-    },
-  })
-
   const paragraphs = message.paragraphs.map((text) => `<p>${escapeHtml(text)}</p>`).join('')
   const action = message.action
     ? `<p style="margin:28px 0"><a href="${escapeHtml(message.action.url)}" style="background:#21483b;color:#fcfaf5;padding:12px 20px;text-decoration:none;border-radius:4px;font-weight:600">${escapeHtml(message.action.label)}</a></p>`
     : ''
 
-  await transporter.sendMail({
+  await sendEmail({
     from: `"A Mindful Resource" <${env.EMAIL_FROM}>`,
     to: message.to,
     subject: message.subject,

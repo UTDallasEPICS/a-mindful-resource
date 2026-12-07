@@ -77,8 +77,16 @@
             : 'Your RSVP is confirmed, but we could not send the confirmation email. Use the cancellation button here if you need to cancel.'
           : 'Check your email for a verification link. Your spot is not reserved until you verify your email.')
     } catch (error: unknown) {
+      const status =
+        typeof error === 'object' && error !== null && 'statusCode' in error
+          ? Number(error.statusCode)
+          : typeof error === 'object' && error !== null && 'status' in error
+            ? Number(error.status)
+            : null
       errorMessage.value =
-        error instanceof Error ? error.message : 'We could not submit your RSVP. Please try again.'
+        status === 503
+          ? 'We could not send the verification email right now. Please try again later.'
+          : 'We could not submit your RSVP. Please try again.'
     } finally {
       submitting.value = false
     }
