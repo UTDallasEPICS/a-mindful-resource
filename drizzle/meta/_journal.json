@@ -29,6 +29,13 @@
       "when": 1796228751154,
       "tag": "0003_native_events",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796246637020,
+      "tag": "0004_event_rsvps",
+      "breakpoints": true
     }
   ]
 }
