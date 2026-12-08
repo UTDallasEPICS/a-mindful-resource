@@ -100,6 +100,11 @@
   margin-top: 0.75rem;
   grid-template-columns: repeat(4, 1fr);
 }
+
+.resource-page .section-divider {
+  border-color: #8f9c94 !important;
+}
+
 @media (max-width: 1024px) {
   .filter-row {
     grid-template-columns: repeat(2, 1fr);
