@@ -1,191 +1,128 @@
 <script setup lang="ts">
-  import { authClient } from '../utils/auth-client'
+  useHead({
+    title: 'A Mindful Resource | Care Before Crisis',
+    meta: [
+      {
+        name: 'description',
+        content:
+          'A Dallas-based nonprofit building trusted, culturally aligned pathways to mental wellness through community programs, outreach, and care navigation.',
+      },
+    ],
+  })
 
-  const { data: users, pending, error } = await useFetch('/api/users')
-
-  const selectedFile = ref<File | null>(null)
-  const imagePreview = ref<string>('')
-  const isUploading = ref(false)
-  const isModalOpen = ref(false)
-
-  async function logout() {
-    await authClient.signOut()
-    await navigateTo('/auth', { external: true })
-  }
-
-  function handleImageUpload(event: Event) {
-    const target = event.target as HTMLInputElement
-    const files = target.files as FileList
-
-    if (!files || files.length === 0) return
-
-    const file = files[0]
-
-    if (!file?.type.startsWith('image/')) {
-      return
-    }
-
-    selectedFile.value = file
-
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      imagePreview.value = e.target?.result as string
-    }
-    reader.readAsDataURL(file)
-  }
-
-  const openModal = () => {
-    isModalOpen.value = true
-  }
-
-  const closeModal = () => {
-    isModalOpen.value = false
-  }
-
-  async function updatePfp() {
-    if (!selectedFile.value) return
-
-    isUploading.value = true
-
-    try {
-      const formData = new FormData()
-      formData.append('file', selectedFile.value)
-
-      await $fetch('/api/users/upload', {
-        method: 'POST',
-        body: formData,
-      })
-
-      // Refresh users data to show updated profile picture
-      await refreshNuxtData()
-
-      // Reset state
-      selectedFile.value = null
-      imagePreview.value = ''
-      isModalOpen.value = false
-    } catch (error) {
-      console.error('Upload failed:', error)
-    } finally {
-      isUploading.value = false
-    }
-  }
+  const pathways = [
+    {
+      title: 'Find a program',
+      description: 'Explore peer circles, youth programs, community outreach, and care navigation.',
+      to: '/programs',
+      icon: 'i-lucide-heart-handshake',
+    },
+    {
+      title: 'Join a gathering',
+      description: 'See upcoming community events and Bro Chill circles.',
+      to: '/events',
+      icon: 'i-lucide-calendar-heart',
+    },
+    {
+      title: 'Meet the organization',
+      description: 'Learn about our story and the people building this work.',
+      to: '/about',
+      icon: 'i-lucide-users-round',
+    },
+  ]
 </script>
 
 <template>
-  <UContainer class="py-10">
-    <div class="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-center">
-      <div>
-        <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Dashboard</h1>
-        <p class="mt-1 text-gray-500 dark:text-gray-400">
-          Manage your application users and settings.
-        </p>
-      </div>
-      <div class="flex justify-between gap-4 md:items-center">
-        <UModal :open="isModalOpen">
-          <UButton
-            color="success"
-            variant="soft"
-            @click="openModal"
-            icon="i-heroicons-arrow-up-on-square-20-solid"
-            label="Update Profile Picture"
+  <div>
+    <section class="bg-forest text-paper">
+      <UContainer class="grid items-center gap-10 py-10 md:grid-cols-2 md:gap-14 md:py-14">
+        <div class="py-4 md:py-10">
+          <p class="text-sm font-semibold tracking-widest text-gold-light uppercase">
+            Care Before Crisis
+          </p>
+          <h1 class="mt-4 max-w-2xl font-serif text-4xl leading-tight font-bold sm:text-5xl">
+            Trust comes before therapy.
+          </h1>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-mist">
+            A Mindful Resource builds trusted, culturally aligned pathways to mental wellness for
+            people and communities too often left to navigate care alone.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <UButton
+              to="/programs"
+              color="secondary"
+              size="lg"
+              trailing-icon="i-lucide-arrow-right"
+            >
+              Explore programs
+            </UButton>
+            <UButton to="/about" color="neutral" variant="outline" size="lg"> Our story </UButton>
+          </div>
+          <p class="mt-6 text-sm text-mist-muted">
+            Dallas, Texas · Community-rooted mental wellness
+          </p>
+        </div>
+
+        <div class="relative mx-auto w-full max-w-md md:max-w-none">
+          <NuxtImg
+            src="/images/dominique-johnson-headshot.jpeg"
+            alt="Dominique Johnson, founder of A Mindful Resource"
+            width="600"
+            height="600"
+            sizes="100vw md:50vw lg:600px"
+            format="webp"
+            class="aspect-4/5 w-full rounded-lg object-cover object-top"
           />
-
-          <template #content>
-            <div class="m-12 space-y-4">
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-                Update Profile Picture
-              </h3>
-
-              <div v-if="imagePreview" class="flex justify-center">
-                <UAvatar :src="imagePreview" size="3xl" />
-              </div>
-
-              <div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  class="file:bg-primary-50 file:text-brand4 hover:file:bg-primary-100 block w-full cursor-pointer text-sm text-gray-500 file:mr-4 file:rounded-full file:border-0 file:px-4 file:py-2 file:text-sm file:font-semibold"
-                  @change="handleImageUpload"
-                />
-              </div>
-
-              <div class="flex justify-end gap-2">
-                <UButton variant="soft" @click="closeModal"> Cancel </UButton>
-                <UButton
-                  color="success"
-                  :loading="isUploading"
-                  :disabled="!selectedFile"
-                  @click="updatePfp"
-                >
-                  Upload
-                </UButton>
-              </div>
-            </div>
-          </template>
-        </UModal>
-        <UButton
-          color="error"
-          variant="soft"
-          icon="i-heroicons-arrow-right-on-rectangle-20-solid"
-          label="Logout"
-          @click="logout"
-        />
-      </div>
-    </div>
-
-    <UCard class="w-full">
-      <template #header>
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <UIcon name="i-heroicons-users-20-solid" class="h-5 w-5 text-gray-500" />
-            <h2 class="text-base leading-7 font-semibold text-gray-900 dark:text-white">
-              Registered Users
-            </h2>
-          </div>
-          <UBadge variant="subtle" color="primary" size="md">{{ users?.length || 0 }} Users</UBadge>
-        </div>
-      </template>
-
-      <div v-if="pending" class="space-y-4">
-        <div v-for="i in 3" :key="i" class="flex items-center justify-between py-2">
-          <div class="flex w-full items-center gap-3">
-            <USkeleton class="h-10 w-10 rounded-full" />
-            <div class="max-w-50px w-full space-y-2">
-              <USkeleton class="h-4 w-full" />
-              <USkeleton class="h-3 w-2/3" />
-            </div>
+          <div class="absolute right-0 bottom-0 left-0 rounded-b-lg bg-forest-deep/90 px-5 py-4">
+            <p class="font-serif text-lg font-semibold">A community-first approach to care.</p>
+            <p class="mt-1 text-sm text-mist">Built by and for the communities we serve.</p>
           </div>
         </div>
-      </div>
+      </UContainer>
+    </section>
 
-      <div v-else-if="error">
-        <UAlert
-          icon="i-heroicons-exclamation-triangle-20-solid"
-          color="error"
-          variant="subtle"
-          title="Error loading users"
-          :description="error.message"
-        />
-      </div>
+    <section class="bg-cream px-6 py-14 md:py-16">
+      <UContainer>
+        <div class="max-w-2xl">
+          <p class="text-sm font-semibold tracking-widest text-gold-deep uppercase">
+            Take a next step
+          </p>
+          <h2 class="mt-2 font-serif text-3xl font-bold text-forest-deep">
+            Connection opens a path forward.
+          </h2>
+          <p class="mt-3 leading-relaxed text-ink-muted">
+            Find a way to connect, learn, or get support through A Mindful Resource.
+          </p>
+        </div>
 
-      <div v-else class="divide-y divide-gray-200 dark:divide-gray-800">
+        <div class="mt-8 grid gap-8 border-y border-line py-7 md:grid-cols-3 md:gap-10">
+          <NuxtLink v-for="pathway in pathways" :key="pathway.to" :to="pathway.to" class="group">
+            <UIcon :name="pathway.icon" class="size-7 text-forest" />
+            <h3 class="mt-4 flex items-center gap-2 font-serif text-xl font-bold text-forest-deep">
+              {{ pathway.title }}
+              <UIcon
+                name="i-lucide-arrow-up-right"
+                class="size-4 transition-transform group-hover:translate-x-0.5"
+              />
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-muted">{{ pathway.description }}</p>
+          </NuxtLink>
+        </div>
+
         <div
-          v-for="user in users"
-          :key="user.id"
-          class="flex items-center justify-between py-4 first:pt-0 last:pb-0"
+          class="mt-10 flex flex-col gap-5 border-l-4 border-gold-deep pl-5 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div class="flex items-center gap-3">
-            <div>
-              <p class="text-sm text-gray-500 dark:text-gray-400">{{ user.email }}</p>
-            </div>
+          <div>
+            <h2 class="font-serif text-xl font-bold text-forest-deep">
+              Looking for immediate emotional support?
+            </h2>
+            <p class="mt-1 text-sm text-ink-muted">
+              Call or text the 988 Suicide & Crisis Lifeline, any time.
+            </p>
           </div>
-          <UBadge :color="user.emailVerified ? 'success' : 'warning'" variant="subtle" size="sm">
-            {{ user.emailVerified ? 'Verified' : 'Pending' }}
-          </UBadge>
+          <UButton to="tel:988" color="primary" icon="i-lucide-phone">Call 988</UButton>
         </div>
-
-        <div v-if="users?.length === 0" class="py-8 text-center text-gray-500">No users found.</div>
-      </div>
-    </UCard>
-  </UContainer>
+      </UContainer>
+    </section>
+  </div>
 </template>

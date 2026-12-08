@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 
-/* Tailwind and Nuxt UI are imported once, in main.css. Do not import them again here. */
-
 @theme {
   --color-forest: #21483b;
   --color-forest-deep: #193a30;

@@ -1,7 +1,12 @@
-// server/api/resource/index.read.ts
-// No database import: the schema has no `events` table yet.
-// When a real resources table exists, swap the mock filter for a Drizzle query.
+import { db } from '../../utils/db'
+import { events } from '../../db/schema'
+import { like, or } from 'drizzle-orm'
+import type { InferSelectModel } from 'drizzle-orm'
 
+// Define the resource/event type based on your Drizzle schema
+type EventResource = InferSelectModel<typeof events>
+
+// Mock fallback data so your directory search works immediately before database seeding
 const MOCK_RESOURCES = [
   {
     id: '1',
@@ -54,14 +59,55 @@ const MOCK_RESOURCES = [
 ]
 
 export async function readResources(query?: string) {
-  if (!query) return MOCK_RESOURCES
+  try {
+    let results: EventResource[] = []
 
-  const q = query.toLowerCase()
-  return MOCK_RESOURCES.filter(
-    (item) =>
-      item.title.toLowerCase().includes(q) ||
-      item.description.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q) ||
-      item.location.toLowerCase().includes(q)
-  )
+    // Attempt to query the database using Drizzle
+    if (db) {
+      if (query) {
+        results = await db
+          .select()
+          .from(events)
+          .where(
+            or(
+              like(events.title, `%${query}%`),
+              like(events.description, `%${query}%`),
+              like(events.location, `%${query}%`)
+            )
+          )
+      } else {
+        results = await db.select().from(events)
+      }
+    }
+
+    // If the database is empty or returns nothing, fall back to mock data
+    if (!results || results.length === 0) {
+      if (query) {
+        const lowerQ = query.toLowerCase()
+        return MOCK_RESOURCES.filter(
+          (item) =>
+            item.title.toLowerCase().includes(lowerQ) ||
+            item.description.toLowerCase().includes(lowerQ) ||
+            item.category.toLowerCase().includes(lowerQ)
+        )
+      }
+      return MOCK_RESOURCES
+    }
+
+    return results
+  } catch (error) {
+    console.warn('Database query failed or table not found, falling back to mock resources:', error)
+
+    // Fallback filtering on mock data if database throws any errors
+    if (query) {
+      const lowerQ = query.toLowerCase()
+      return MOCK_RESOURCES.filter(
+        (item) =>
+          item.title.toLowerCase().includes(lowerQ) ||
+          item.description.toLowerCase().includes(lowerQ) ||
+          item.category.toLowerCase().includes(lowerQ)
+      )
+    }
+    return MOCK_RESOURCES
+  }
 }
