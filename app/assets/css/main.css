@@ -2,13 +2,13 @@
 @import '@nuxt/ui';
 
 /*
- * Brand palette. Every color in the app comes from this list.
- * Each token becomes a Tailwind utility: --color-forest gives bg-forest,
- * text-forest, border-forest, and so on.
+- Brand palette. Every color in the app comes from this list.
+- Each token becomes a Tailwind utility: --color-forest gives bg-forest,
+- text-forest, border-forest, and so on.
  *
- * Do not use hex values, bg-[#...], or Tailwind defaults (gray-*, green-*)
- * in components. Need a new color? Add it here and to docs/styling.md.
- * See docs/styling.md for which color goes where.
+- Do not use hex values, bg-[#...], or Tailwind defaults (gray-*, green-*)
+- in components. Need a new color? Add it here and to docs/styling.md.
+- See docs/styling.md for which color goes where.
  */
 @theme {
   /* Greens */
@@ -38,15 +38,18 @@
   --color-mist: #d7e0da; /* body text, nav links */
   --color-mist-muted: #aebdb5; /* secondary text, footer links, outline buttons */
 
+  /* Accent */
+  --color-filer-color: #a47dab;
+
   /* Fonts */
   --font-sans: Arial, Helvetica, sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif; /* all headings */
 }
 
 /*
- * Point Nuxt UI components (UButton, UCard, UInput...) at the palette so they
- * match without extra classes. Buttons: color="primary" is forest,
- * color="secondary" is gold, color="neutral" is outline/ghost.
+- Point Nuxt UI components (UButton, UCard, UInput...) at the palette so they
+- match without extra classes. Buttons: color="primary" is forest,
+- color="secondary" is gold, color="neutral" is outline/ghost.
  */
 :root {
   --ui-primary: var(--color-forest);
@@ -77,4 +80,97 @@
   h3 {
     font-family: var(--font-serif);
   }
+}
+
+/* Scoped strictly to .home-page (home.vue) so other pages are unaffected */
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.home-page > section {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.home-page > section:first-of-type > div:first-child {
+  padding-top: 6rem;
+  padding-bottom: 4rem;
+}
+
+@media (min-width: 640px) {
+  .home-page > section:first-of-type > div:first-child {
+    padding-top: 8rem;
+    padding-bottom: 6rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-page > section:first-of-type > div:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 3rem;
+  }
+}
+
+.home-page .hero-crisis-bar {
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+.home-page .stats-band {
+  margin-top: 0 !important;
+}
+
+.home-page .stat-item {
+  border-left: 3px solid #1f4535;
+  padding-left: 1rem;
+}
+
+.home-page .program-card {
+  background-color: #ffffff !important;
+  border: 1px solid #e2ddd3;
+  border-right: 5px solid #000000 !important;
+}
+
+.home-page .events-list {
+  border-color: #b8b0a2 !important;
+}
+
+.home-page .impact-inner {
+  padding-top: 3.25rem !important;
+  padding-bottom: 4rem !important;
+}
+
+@media (min-width: 640px) {
+  .home-page .impact-inner {
+    padding-top: 4rem !important;
+    padding-bottom: 4.5rem !important;
+  }
+}
+
+.home-page .impact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 1.75rem !important;
+}
+
+@media (min-width: 640px) {
+  .home-page .impact-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+.home-page .impact-card {
+  background-color: #163327 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-top: 3px solid #d4a359 !important;
+  border-radius: 0.75rem !important;
+  padding: 1.5rem 1.75rem !important;
+  box-shadow: none !important;
 }
