@@ -10,7 +10,15 @@ const applySchema = z.object({
   city: z.string().trim().optional().nullable(),
   phoneNumber: z.string().trim().optional().nullable(),
   preferredContactMethod: z.enum(contactMethods).default('email'),
-  website: z.string().trim().optional().nullable(),
+  // Rendered as a link for admins and members, so only allow http(s) URLs.
+  website: z
+    .string()
+    .trim()
+    .url()
+    .refine((value) => /^https?:\/\//i.test(value), 'Website must start with http:// or https://')
+    .optional()
+    .nullable()
+    .or(z.literal('')),
   availability: z.enum(villageAvailabilities).default('available'),
   reasonForJoining: z.string().trim().optional().nullable(),
 })

@@ -1,6 +1,10 @@
 <script setup lang="ts">
   import { z } from 'zod'
 
+  useHead({
+    title: 'The Village | A Mindful Resource',
+  })
+
   definePageMeta({
     alias: ['/the-village'],
   })
@@ -139,7 +143,12 @@
     city: z.string().optional(),
     phoneNumber: z.string().optional(),
     preferredContactMethod: z.enum(['email', 'phone']),
-    website: z.string().optional(),
+    website: z
+      .string()
+      .trim()
+      .regex(/^https?:\/\/\S+$/i, 'Enter a full URL starting with https://')
+      .optional()
+      .or(z.literal('')),
     availability: z.enum(['available', 'unavailable']),
     reasonForJoining: z.string().optional(),
   })

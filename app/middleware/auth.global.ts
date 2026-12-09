@@ -17,6 +17,11 @@ const PUBLIC_PAGES = [
 ]
 
 export default defineNuxtRouteMiddleware(async (to) => {
+  // Unknown routes should show the 404 page, not bounce visitors to login.
+  if (to.matched.length === 0) {
+    return
+  }
+
   // Public sections that visitors can access without logging in.
   // Matches the section root and everything under it, with or without a trailing slash.
   const publicPrefixes = ['/events', '/about', '/programs']

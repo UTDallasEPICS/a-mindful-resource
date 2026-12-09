@@ -2,7 +2,25 @@ import { db } from '../../utils/db'
 import { villageMember } from '../../db/schema'
 import { eq } from 'drizzle-orm'
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  // /api/village is a public prefix (status and apply must work for visitors),
+  // so the directory enforces its own access: approved members and admins only.
+  const user = event.context.user
+  if (!user) {
+    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  }
+
+  const isAdmin = (user as unknown as { role?: string }).role === 'admin'
+  if (!isAdmin) {
+    const self = await db.query.villageMember.findFirst({
+      where: eq(villageMember.userId, user.id),
+      columns: { applicationStatus: true },
+    })
+    if (self?.applicationStatus !== 'approved') {
+      throw createError({ statusCode: 403, statusMessage: 'Village members only' })
+    }
+  }
+
   const members = await db.query.villageMember.findMany({
     where: eq(villageMember.applicationStatus, 'approved'),
     with: {

@@ -8,6 +8,13 @@ export default defineNuxtConfig({
   ui: {
     colorMode: false,
   },
+  // Bundle every icon the app references so they render during SSR instead of
+  // popping in after hydration (SSR can't fetch from /api/_nuxt_icon).
+  icon: {
+    clientBundle: {
+      scan: true,
+    },
+  },
   // Prettier owns formatting; ESLint handles logic only (no stylistic rules).
   eslint: {
     config: {
@@ -16,7 +23,6 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/': { redirect: '/home' },
     '/resources': { redirect: '/resource' },
   },
 

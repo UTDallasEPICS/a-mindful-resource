@@ -2,6 +2,10 @@
   import { z } from 'zod'
   import { authClient } from '../utils/auth-client'
 
+  useHead({
+    title: 'Log In | A Mindful Resource',
+  })
+
   const toast = useToast()
   const route = useRoute()
 
