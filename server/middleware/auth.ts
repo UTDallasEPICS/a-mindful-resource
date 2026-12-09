@@ -4,8 +4,8 @@ import { auth } from '~~/server/utils/auth'
 // endpoints (sign-in, email OTP, get-session, etc.) live under /api/auth.
 const PUBLIC_PREFIXES = ['/api/auth', '/api/health', '/api/village']
 
-// Read-only API paths that public pages (e.g. /events) call without a session.
-const PUBLIC_GET_PATHS = ['/api/events']
+// Read-only API paths that public pages (e.g. /events, /resource) call without a session.
+const PUBLIC_GET_PATHS = ['/api/events', '/api/resource']
 
 // Make the resolved session available to every downstream handler so routes
 // can read event.context.user / event.context.session instead of calling
@@ -24,9 +24,13 @@ export default defineEventHandler(async (event) => {
     return
   }
 
-  const pathname = event.path.split('?')[0] ?? event.path
+  const pathname = (event.path.split('?')[0] ?? event.path).replace(/\/+$/, '')
 
-  if (pathname.startsWith('/api/auth')) {
+  if (
+    pathname.startsWith('/api/auth') ||
+    (event.method === 'GET' &&
+      (PUBLIC_GET_PATHS.includes(pathname) || pathname.startsWith('/api/resource/')))
+  ) {
     return
   }
 
@@ -38,8 +42,7 @@ export default defineEventHandler(async (event) => {
     event.context.user = session.user
     event.context.session = session.session
   } else {
-    const isPublicGet =
-      event.method === 'GET' && PUBLIC_GET_PATHS.includes(pathname.replace(/\/+$/, ''))
+    const isPublicGet = event.method === 'GET' && PUBLIC_GET_PATHS.includes(pathname)
     const isPublicPrefix = PUBLIC_PREFIXES.some(
       (p) => pathname === p || pathname.startsWith(p + '/')
     )

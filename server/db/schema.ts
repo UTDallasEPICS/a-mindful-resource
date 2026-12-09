@@ -211,3 +211,21 @@ export const events = sqliteTable('events', {
 // Event validation schemas
 export const selectEventSchema = createSelectSchema(events)
 export const insertEventSchema = createInsertSchema(events)
+
+//resources table
+export const resources = sqliteTable('resources', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  category: text('category').notNull(),
+  description: text('description').notNull(),
+  audience: text('audience').notNull(),
+  cost: text('cost').notNull(),
+  goodFit: text('good_fit').notNull(),
+  phoneNumber: text('phone_number'),
+  website: text('website'),
+  city: text('city'),
+  zipCode: text('zip_code'),
+})
+
+export type ResourceRecord = typeof resources.$inferSelect
+export type NewResourceRecord = typeof resources.$inferInsert

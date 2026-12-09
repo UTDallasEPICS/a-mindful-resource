@@ -1,10 +1,10 @@
 <template>
-  <div class="bg-cream text-ink min-h-screen">
-    <section class="bg-forest flex min-h-[420px] flex-col justify-between pt-20 pb-0 text-center">
+  <div class="min-h-screen bg-cream text-ink">
+    <section class="flex min-h-[420px] flex-col justify-between bg-forest pt-20 pb-0 text-center">
       <div class="mx-auto max-w-7xl px-4">
-        <p class="text-gold-light text-xs font-semibold tracking-widest">RESOURCE HUB</p>
-        <h1 class="text-paper mt-4 text-5xl">Find support that fits your needs.</h1>
-        <p class="text-mist mx-auto mt-6 max-w-2xl">
+        <p class="text-xs font-semibold tracking-widest text-gold-light">RESOURCE HUB</p>
+        <h1 class="mt-4 text-5xl text-paper">Find support that fits your needs.</h1>
+        <p class="mx-auto mt-6 max-w-2xl text-mist">
           Explore mental health and wellness resources, search local services, or use the map to
           discover support near you.
         </p>
@@ -38,10 +38,10 @@
 
     <!-- DIRECTORY SEARCH -->
     <div class="mx-auto mt-20 max-w-7xl px-4">
-      <h2 class="text-gold-deep text-4xl">Browse the directory</h2>
-      <section class="bg-cream-light border-line mt-6 rounded-2xl border p-8">
-        <h3 class="text-forest-deep text-2xl">Search the directory</h3>
-        <p class="text-ink-muted mt-1 text-sm">
+      <h2 class="text-4xl text-gold-deep">Browse the directory</h2>
+      <section class="mt-6 rounded-2xl border border-line bg-cream-light p-8">
+        <h3 class="text-2xl text-forest-deep">Search the directory</h3>
+        <p class="mt-1 text-sm text-ink-muted">
           Search by organization, service, specialty, or keyword.
         </p>
         <div class="mt-5 flex gap-3">
@@ -51,19 +51,34 @@
             class="flex-1"
             :ui="fieldUi"
           />
-          <UButton class="bg-forest text-paper hover:bg-forest-deep">Search</UButton>
+          <UButton class="bg-forest text-paper hover:bg-forest-deep" @click="loadResources()">
+            Search
+          </UButton>
         </div>
-        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <UInput v-model="zip" placeholder="ZIP code" :ui="fieldUi" />
           <USelect v-model="specialty" :items="specialties" :ui="fieldUi" />
-          <USelect v-model="insurance" :items="insuranceOptions" :ui="fieldUi" />
+          <USelect
+            v-model="costFilter"
+            :items="costOptions"
+            value-key="value"
+            label-key="label"
+            :ui="fieldUi"
+          />
+          <USelect
+            v-model="contactFilter"
+            :items="contactOptions"
+            value-key="value"
+            label-key="label"
+            :ui="fieldUi"
+          />
           <USelect v-model="careType" :items="careTypes" :ui="fieldUi" />
         </div>
 
-        <div class="border-line mt-5 border-t pt-4">
+        <div class="mt-5 border-t border-line pt-4">
           <button
             type="button"
-            class="text-forest-deep hover:text-gold-deep flex w-full items-center justify-between gap-3 text-left text-sm font-semibold transition-colors"
+            class="flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-forest-deep transition-colors hover:text-gold-deep"
             :aria-expanded="moreOpen"
             aria-controls="more-options"
             @click="moreOpen = !moreOpen"
@@ -72,7 +87,7 @@
               More options
               <span
                 v-if="selected.length"
-                class="bg-forest text-paper rounded-full px-2 py-0.5 text-xs"
+                class="rounded-full bg-forest px-2 py-0.5 text-xs text-paper"
               >
                 {{ selected.length }} selected
               </span>
@@ -93,13 +108,13 @@
           </button>
           <div v-show="moreOpen" id="more-options" class="mt-4">
             <div class="flex items-baseline justify-between gap-2">
-              <p class="text-forest-deep text-sm font-semibold">
-                What's going on? <span class="text-ink-muted font-normal">(pick all that fit)</span>
+              <p class="text-sm font-semibold text-forest-deep">
+                What's going on? <span class="font-normal text-ink-muted">(pick all that fit)</span>
               </p>
               <button
                 v-if="selected.length"
                 type="button"
-                class="text-gold-deep hover:text-forest-deep text-xs font-semibold"
+                class="text-xs font-semibold text-gold-deep hover:text-forest-deep"
                 @click="selected = []"
               >
                 Clear all
@@ -130,35 +145,35 @@
 
     <!-- RESOURCE CARDS FLEX CONTAINER -->
     <section class="mx-auto mt-10 max-w-7xl px-4 pb-16">
-      <p class="text-ink-muted text-sm">Showing {{ paged.length }} of {{ resources.length }}</p>
+      <p class="text-sm text-ink-muted">Showing {{ paged.length }} of {{ totalResources }}</p>
 
       <!-- Bulletproof Flex layout locking cards to max 3 per row -->
       <div class="mt-4 flex flex-wrap justify-center gap-6">
         <article
           v-for="item in paged"
           :key="item.id"
-          class="bg-cream-light border-line flex w-full flex-col rounded-2xl border p-6 shadow-sm md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
+          class="flex w-full flex-col rounded-2xl border border-line bg-cream-light p-6 shadow-sm md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
         >
           <div>
             <span
-              class="bg-sage-light text-forest-deep inline-block rounded-full px-3 py-1 text-xs font-semibold"
+              class="inline-block rounded-full bg-sage-light px-3 py-1 text-xs font-semibold text-forest-deep"
             >
               {{ item.category }}
             </span>
           </div>
 
-          <h3 class="text-forest-deep mt-3 font-serif text-xl">{{ item.name }}</h3>
-          <p class="text-ink mt-2 text-sm leading-relaxed">{{ item.description }}</p>
+          <h3 class="mt-3 font-serif text-xl text-forest-deep">{{ item.name }}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink">{{ item.description }}</p>
 
-          <dl class="text-ink-muted mt-4 space-y-2 text-sm">
-            <p><span class="text-ink font-semibold">Who it's for:</span> {{ item.audience }}</p>
-            <p><span class="text-ink font-semibold">Cost:</span> {{ item.cost }}</p>
+          <dl class="mt-4 space-y-2 text-sm text-ink-muted">
+            <p><span class="font-semibold text-ink">Who it's for:</span> {{ item.audience }}</p>
+            <p><span class="font-semibold text-ink">Cost:</span> {{ item.cost }}</p>
 
             <!-- Phone number (only shows if item.phoneNumber exists) -->
             <div v-if="item.phoneNumber" class="pt-1">
               <a
                 :href="`tel:${item.phoneNumber.replace(/\D/g, '')}`"
-                class="text-forest-deep hover:text-gold-deep inline-flex items-center gap-1.5 text-sm font-semibold"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-deep hover:text-gold-deep"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -184,7 +199,7 @@
                 :href="item.website"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-forest-deep hover:text-gold-deep inline-flex max-w-full items-center gap-1.5 truncate text-sm font-semibold underline"
+                class="inline-flex max-w-full items-center gap-1.5 truncate text-sm font-semibold text-forest-deep underline hover:text-gold-deep"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -205,32 +220,39 @@
             </div>
           </dl>
 
-          <div class="bg-sage-light mt-4 rounded-lg p-3">
-            <p class="text-gold-deep text-xs font-semibold tracking-widest uppercase">
+          <div class="mt-4 rounded-lg bg-sage-light p-3">
+            <p class="text-xs font-semibold tracking-widest text-gold-deep uppercase">
               Good fit if...
             </p>
-            <p class="text-ink mt-1 text-sm">{{ item.goodFit }}</p>
+            <p class="mt-1 text-sm text-ink">{{ item.goodFit }}</p>
           </div>
 
           <div class="mt-auto flex gap-2 pt-5">
-            <UButton :to="item.website" target="_blank" variant="outline" color="primary" size="sm">
+            <UButton
+              v-if="item.website"
+              :to="item.website"
+              target="_blank"
+              variant="outline"
+              color="primary"
+              size="sm"
+            >
               Website
             </UButton>
           </div>
         </article>
       </div>
 
-      <div v-if="resources.length > perPage" class="mt-8 flex justify-center">
-        <UPagination v-model:page="page" :total="resources.length" :items-per-page="perPage" />
+      <div v-if="totalResources > perPage" class="mt-8 flex justify-center">
+        <UPagination v-model:page="page" :total="totalResources" :items-per-page="perPage" />
       </div>
     </section>
 
     <!-- LEARN: Guide / Wellness Tool tabs -->
     <section class="mx-auto max-w-7xl px-4 pt-12">
-      <h2 class="text-forest-deep text-3xl">Learn and care for yourself</h2>
-      <p class="text-ink-muted mt-2">Read a guide, or try a wellness tool.</p>
+      <h2 class="text-3xl text-gold-deep">Learn and care for yourself</h2>
+      <p class="mt-2 text-gold-deep">Read a guide, or try a wellness tool.</p>
 
-      <nav class="border-line mt-8 flex border-b" role="tablist">
+      <nav class="mt-8 flex border-b border-line" role="tablist">
         <button
           v-for="tab in tabs"
           :key="tab.id"
@@ -240,8 +262,8 @@
           class="-mb-px flex-1 cursor-pointer border-b-[3px] py-3 text-center text-sm transition-colors"
           :class="
             activeTab === tab.id
-              ? 'border-forest text-forest-deep font-semibold'
-              : 'text-ink-muted hover:text-forest-deep border-transparent font-medium'
+              ? 'border-forest font-semibold text-forest-deep'
+              : 'border-transparent font-medium text-ink-muted hover:text-forest-deep'
           "
           @click="activeTab = tab.id"
         >
@@ -257,13 +279,13 @@
           <article
             v-for="guide in guides"
             :key="guide.title"
-            class="bg-cream-light border-line border-l-forest flex flex-col rounded-2xl border border-l-4 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+            class="flex flex-col rounded-2xl border border-l-4 border-line border-l-forest bg-cream-light p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
           >
-            <p class="text-gold-deep text-xs font-semibold tracking-widest uppercase">
+            <p class="text-xs font-semibold tracking-widest text-gold-deep uppercase">
               {{ guide.category }}
             </p>
-            <h3 class="text-forest-deep mt-2 text-lg leading-snug">{{ guide.title }}</h3>
-            <p class="text-ink-muted mt-2 text-sm leading-relaxed">{{ guide.description }}</p>
+            <h3 class="mt-2 text-lg leading-snug text-forest-deep">{{ guide.title }}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-muted">{{ guide.description }}</p>
 
             <div class="mt-auto pt-5">
               <UButton
@@ -287,17 +309,17 @@
       <div class="mx-auto max-w-7xl space-y-12 px-4 pt-10 pb-20">
         <!-- Coping strategies -->
         <section>
-          <h2 class="text-forest-deep mb-4 text-xl">Coping strategies</h2>
+          <h2 class="mb-4 text-xl text-forest-deep">Coping strategies</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <article v-for="tip in coping" :key="tip.title" :class="cardClass">
               <h3 :class="cardTitle">{{ tip.title }}</h3>
-              <p class="text-ink-muted mt-2 text-sm leading-relaxed">{{ tip.text }}</p>
+              <p class="mt-2 text-sm leading-relaxed text-ink-muted">{{ tip.text }}</p>
             </article>
 
             <!-- Breathing timer -->
             <article :class="cardClass">
               <h3 :class="cardTitle">Breathing timer</h3>
-              <p class="text-forest mt-2 font-serif text-4xl font-bold" aria-live="polite">
+              <p class="mt-2 font-serif text-4xl font-bold text-forest" aria-live="polite">
                 {{ count }}
               </p>
               <UButton color="primary" class="mt-3" :disabled="breathing" @click="startBreath">
@@ -309,7 +331,7 @@
 
         <!-- Self care toolkit -->
         <section>
-          <h2 class="text-forest-deep mb-4 text-xl">Self care toolkit</h2>
+          <h2 class="mb-4 text-xl text-forest-deep">Self care toolkit</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <article :class="cardClass">
               <h3 :class="cardTitle">Daily checklist</h3>
@@ -318,7 +340,7 @@
                   <UCheckbox v-model="checklist[i]!.done" :label="item.label" />
                 </li>
               </ul>
-              <p class="text-ink-muted mt-3 text-xs">
+              <p class="mt-3 text-xs text-ink-muted">
                 {{ doneCount }} of {{ checklist.length }} done
               </p>
             </article>
@@ -333,7 +355,7 @@
                   class="size-11 rounded-full border text-xl transition"
                   :class="
                     selectedMood === i
-                      ? 'border-forest bg-sage-light ring-forest ring-2'
+                      ? 'border-forest bg-sage-light ring-2 ring-forest'
                       : 'border-line bg-cream hover:bg-sage-light'
                   "
                   :aria-pressed="selectedMood === i"
@@ -342,7 +364,7 @@
                   {{ mood }}
                 </button>
               </div>
-              <p v-if="selectedMood !== null" class="text-ink-muted mt-3 text-sm">
+              <p v-if="selectedMood !== null" class="mt-3 text-sm text-ink-muted">
                 Thank you for being honest. Consider reaching out to someone you trust.
               </p>
             </article>
@@ -351,11 +373,11 @@
 
         <!-- Mental Health 101 -->
         <section>
-          <h2 class="text-forest-deep mb-4 text-xl">Mental Health 101</h2>
+          <h2 class="mb-4 text-xl text-forest-deep">Mental Health 101</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <article v-for="item in basics" :key="item.title" :class="cardClass">
               <h3 :class="cardTitle">{{ item.title }}</h3>
-              <p class="text-ink-muted mt-2 text-sm leading-relaxed">{{ item.text }}</p>
+              <p class="mt-2 text-sm leading-relaxed text-ink-muted">{{ item.text }}</p>
             </article>
           </div>
         </section>
@@ -365,6 +387,27 @@
 </template>
 
 <script setup lang="ts">
+  interface ResourceRecord {
+    id: string
+    name: string
+    category: string
+    description: string
+    audience: string
+    cost: string
+    phoneNumber?: string | null
+    website?: string | null
+    goodFit: string
+    city?: string | null
+    zipCode?: string | null
+  }
+
+  interface ResourceReadResponse {
+    items: ResourceRecord[]
+    total: number
+    page: number
+    perPage: number
+  }
+
   const tabs = [
     { id: 'guide', label: 'Guide' },
     { id: 'tool', label: 'Wellness Tool' },
@@ -375,7 +418,8 @@
   const keyword = ref('')
   const zip = ref('')
   const specialty = ref('Any specialty')
-  const insurance = ref('Any insurance')
+  const costFilter = ref('any')
+  const contactFilter = ref('any')
   const careType = ref('Any care type')
 
   const fieldUi = { base: 'bg-cream ring-line text-ink placeholder:text-ink-muted' }
@@ -401,7 +445,19 @@
     'Youth',
   ]
 
-  const insuranceOptions = ['Any insurance', 'Insurance accepted', 'Low cost']
+  const costOptions = [
+    { label: 'Any cost', value: 'any' },
+    { label: 'Free', value: 'free' },
+    { label: 'Low-cost / sliding scale', value: 'low-cost/sliding scale' },
+    { label: 'Accepts insurance', value: 'accepts insurance' },
+  ]
+
+  const contactOptions = [
+    { label: 'Any contact', value: 'any' },
+    { label: 'Phone', value: 'phone' },
+    { label: 'Website', value: 'website' },
+  ]
+
   const careTypes = ['Any care type', 'In person', 'Virtual']
 
   const concerns = [
@@ -417,115 +473,44 @@
     'Not sure yet, just need help finding care',
   ]
 
-  const resources = [
-    {
-      id: 1,
-      category: 'For Black Men',
-      name: 'Therapy for Black Men',
-      description:
-        'A directory connecting Black men with culturally competent therapists who understand the unique challenges facing Black men. Real talk, real support.',
-      audience: 'Black men seeking therapy with someone who gets it',
-      cost: 'Varies by therapist — many accept insurance',
-      goodFit:
-        "You want a therapist who understands the Black male experience and won't judge you for seeking help.",
-      website: 'https://www.therapyforblackmen.com',
-    },
-    {
-      id: 2,
-      category: 'For Black Men',
-      name: 'Black Men Heal',
-      description:
-        'Provides free mental health treatment to Black men. Up to 8 free therapy sessions — no insurance needed, no excuses needed.',
-      audience: 'Black men who need therapy but cost is a barrier',
-      cost: 'Free (up to 8 sessions)',
-      goodFit: "You've been thinking about therapy but cost has been holding you back.",
-      website: 'https://blackmenheal.org',
-    },
-    {
-      id: 3,
-      category: 'Community & Support',
-      name: 'The Confess Project',
-      description:
-        'Training barbers as mental health advocates in their communities. Because sometimes the barbershop is the safest space to open up.',
-      audience: 'Black men and boys who find community in barbershops',
-      cost: 'Free',
-      goodFit:
-        "You want to talk about what's on your mind in a space that already feels like home.",
-      website: 'https://theconfessprojectofamerica.org/',
-    },
-    {
-      id: 4,
-      category: 'For Black Men',
-      name: "Brother, You're on My Mind (NAMI)",
-      description:
-        'A faith-based outreach program addressing mental health in the African American community, particularly for men. Conversations rooted in trust.',
-      audience: 'Black men in faith communities who want support',
-      cost: 'Free',
-      goodFit:
-        "You're connected to a faith community and want mental health support that respects your spiritual life.",
-      website: 'https://www.nami.org',
-    },
-    {
-      id: 5,
-      category: 'Peer Support',
-      name: 'Bro Chill™ (AMRI)',
-      description:
-        'A peer-led mental wellness experience for Black and Brown men. Real conversations, real connection, and real growth.',
-      audience: 'Black and Brown men looking for brotherhood and mental wellness',
-      cost: 'Free',
-      goodFit: 'You want a space where you can breathe, talk, and grow with other men who get it.',
-      phoneNumber: '(214) 506-0691',
-      website: 'https://www.amindfulresourceinc.org/programs/bro-chill',
-    },
-    {
-      id: 6,
-      category: 'Therapy & Counseling',
-      name: 'Henry Health',
-      description:
-        'Connecting Black men with Black male therapists. Because representation matters in the therapy room too.',
-      audience: 'Black men who want a Black male therapist',
-      cost: 'Accepts insurance — many options available',
-      goodFit: 'You want a therapist who looks like you and has walked a similar path.',
-      website: 'https://henryhealth.com',
-    },
-    {
-      id: 7,
-      category: 'Crisis Support',
-      name: 'Man Therapy',
-      description:
-        'A mental health resource designed specifically for men, using humor and straight talk to break through stigma.',
-      audience: 'Men looking for straightforward mental health tools',
-      cost: 'Free',
-      goodFit: 'You want practical, down-to-earth tools to check in on your well-being.',
-      website: 'https://mantherapy.org',
-    },
-    {
-      id: 8,
-      category: 'Youth Services',
-      name: 'The Steve Fund',
-      description:
-        'Focused on the mental health of young people of color. Programs, crisis support, and resources designed for the next generation.',
-      audience: 'Young people of color (ages 15-25)',
-      cost: 'Free',
-      goodFit: 'You want resources built specifically by and for youth of color.',
-      website: 'https://www.stevefund.org',
-    },
-    {
-      id: 9,
-      category: 'For Youth',
-      subCategory: 'Therapy & Counseling',
-      name: 'Teen Health Connection',
-      description:
-        'Providing adolescent-focused healthcare including mental health counseling, support groups, and wellness education for teens in Dallas.',
-      audience: 'Teens (ages 12-18) in the Dallas area needing mental health support',
-      cost: ': Sliding scale — accepts most insurance',
-      goodFit:
-        "You're a teen looking for a safe space to talk about what you're going through, or a parent seeking support for your teen.",
-      website: 'https://www.teenhealthconnection.org/',
-    },
-  ]
+  const paged = ref<ResourceRecord[]>([])
+  const totalResources = ref(0)
 
-  const paged = computed(() => resources.slice((page.value - 1) * perPage, page.value * perPage))
+  async function loadResources() {
+    try {
+      const response = await $fetch<ResourceReadResponse>('/api/resource', {
+        query: {
+          q: keyword.value,
+          zip: zip.value,
+          specialty: specialty.value,
+          cost: costFilter.value,
+          contact: contactFilter.value,
+          careType: careType.value,
+          concerns: selected.value.join('||'),
+          page: page.value,
+          perPage,
+        },
+      })
+      paged.value = response.items ?? []
+      totalResources.value = response.total ?? 0
+    } catch {
+      paged.value = []
+      totalResources.value = 0
+    }
+  }
+
+  onMounted(() => {
+    loadResources()
+  })
+
+  watch([keyword, zip, specialty, costFilter, contactFilter, careType, selected], () => {
+    page.value = 1
+    loadResources()
+  })
+
+  watch(page, () => {
+    loadResources()
+  })
 
   const guides = [
     {

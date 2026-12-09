@@ -3,6 +3,7 @@ import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import * as schema from './schema'
 import { hashPassword } from 'better-auth/crypto'
+import { initialResources } from '../api/resource/resource.data'
 
 const connectionString = process.env.DATABASE_URL!.replace('file:', '')
 const sqlite = new Database(connectionString)
@@ -226,6 +227,19 @@ async function main() {
         await db.insert(schema.villageMemberRole).values({ userId, role })
         console.log(`  → role "${role}" added`)
       }
+    }
+  }
+
+  for (const r of initialResources) {
+    const existingResource = await db.query.resources.findFirst({
+      where: (res, { eq }) => eq(res.name, r.name),
+    })
+
+    if (!existingResource) {
+      await db.insert(schema.resources).values(r)
+      console.log(`Created resource "${r.name}"`)
+    } else {
+      console.log(`Resource "${r.name}" already exists, skipping.`)
     }
   }
 
