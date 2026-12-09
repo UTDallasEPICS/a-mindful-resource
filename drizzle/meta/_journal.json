@@ -22,6 +22,13 @@
       "when": 1794438344915,
       "tag": "0002_village",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796806530214,
+      "tag": "0003_services_and_resources",
+      "breakpoints": true
     }
   ]
 }
