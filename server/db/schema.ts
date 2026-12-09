@@ -295,3 +295,21 @@ export const userRelations = relations(user, ({ one, many }) => ({
   villageMember: one(villageMember, { fields: [user.id], references: [villageMember.userId] }),
   eventRsvps: many(eventRsvps),
 }))
+
+// Resources directory table
+export const resources = sqliteTable('resources', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  category: text('category').notNull(),
+  description: text('description').notNull(),
+  audience: text('audience').notNull(),
+  cost: text('cost').notNull(),
+  goodFit: text('good_fit').notNull(),
+  phoneNumber: text('phone_number'),
+  website: text('website'),
+  city: text('city'),
+  zipCode: text('zip_code'),
+})
+
+export type ResourceRecord = typeof resources.$inferSelect
+export type NewResourceRecord = typeof resources.$inferInsert

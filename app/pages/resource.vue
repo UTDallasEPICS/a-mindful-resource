@@ -11,7 +11,8 @@
   const keyword = ref('')
   const zip = ref('')
   const specialty = ref('Any specialty')
-  const insurance = ref('Any insurance')
+  const costFilter = ref('any')
+  const contactFilter = ref('any')
   const careType = ref('Any care type')
 
   const fieldUi = { base: 'bg-cream ring-line text-ink placeholder:text-ink-muted' }
@@ -37,7 +38,19 @@
     'Youth',
   ]
 
-  const insuranceOptions = ['Any insurance', 'Insurance accepted', 'Low cost']
+  const costOptions = [
+    { label: 'Any cost', value: 'any' },
+    { label: 'Free', value: 'free' },
+    { label: 'Low-cost / sliding scale', value: 'low-cost/sliding scale' },
+    { label: 'Accepts insurance', value: 'accepts insurance' },
+  ]
+
+  const contactOptions = [
+    { label: 'Any contact', value: 'any' },
+    { label: 'Phone', value: 'phone' },
+    { label: 'Website', value: 'website' },
+  ]
+
   const careTypes = ['Any care type', 'In person', 'Virtual']
 
   const concerns = [
@@ -53,128 +66,73 @@
     'Not sure yet, just need help finding care',
   ]
 
-  interface ResourceItem {
-    id: number
-    category: string
-    subCategory?: string
+  interface ResourceRecord {
+    id: string
     name: string
+    category: string
     description: string
     audience: string
     cost: string
+    phoneNumber: string | null
+    website: string | null
     goodFit: string
-    phoneNumber?: string
-    website: string
+    city: string | null
+    zipCode: string | null
   }
 
-  const resources: ResourceItem[] = [
-    {
-      id: 1,
-      category: 'For Black Men',
-      name: 'Therapy for Black Men',
-      description:
-        'A directory connecting Black men with culturally competent therapists who understand the unique challenges facing Black men. Real talk, real support.',
-      audience: 'Black men seeking therapy with someone who gets it',
-      cost: 'Varies by therapist — many accept insurance',
-      goodFit:
-        "You want a therapist who understands the Black male experience and won't judge you for seeking help.",
-      website: 'https://www.therapyforblackmen.com',
-    },
-    {
-      id: 2,
-      category: 'For Black Men',
-      name: 'Black Men Heal',
-      description:
-        'Provides free mental health treatment to Black men. Up to 8 free therapy sessions — no insurance needed, no excuses needed.',
-      audience: 'Black men who need therapy but cost is a barrier',
-      cost: 'Free (up to 8 sessions)',
-      goodFit: "You've been thinking about therapy but cost has been holding you back.",
-      website: 'https://blackmenheal.org',
-    },
-    {
-      id: 3,
-      category: 'Community & Support',
-      name: 'The Confess Project',
-      description:
-        'Training barbers as mental health advocates in their communities. Because sometimes the barbershop is the safest space to open up.',
-      audience: 'Black men and boys who find community in barbershops',
-      cost: 'Free',
-      goodFit:
-        "You want to talk about what's on your mind in a space that already feels like home.",
-      website: 'https://theconfessprojectofamerica.org/',
-    },
-    {
-      id: 4,
-      category: 'For Black Men',
-      name: "Brother, You're on My Mind (NAMI)",
-      description:
-        'A faith-based outreach program addressing mental health in the African American community, particularly for men. Conversations rooted in trust.',
-      audience: 'Black men in faith communities who want support',
-      cost: 'Free',
-      goodFit:
-        "You're connected to a faith community and want mental health support that respects your spiritual life.",
-      website: 'https://www.nami.org',
-    },
-    {
-      id: 5,
-      category: 'Peer Support',
-      name: 'Bro Chill™ (AMRI)',
-      description:
-        'A peer-led mental wellness experience for Black and Brown men. Real conversations, real connection, and real growth.',
-      audience: 'Black and Brown men looking for brotherhood and mental wellness',
-      cost: 'Free',
-      goodFit: 'You want a space where you can breathe, talk, and grow with other men who get it.',
-      phoneNumber: '(214) 506-0691',
-      website: 'https://www.amindfulresourceinc.org/programs/bro-chill',
-    },
-    {
-      id: 6,
-      category: 'Therapy & Counseling',
-      name: 'Henry Health',
-      description:
-        'Connecting Black men with Black male therapists. Because representation matters in the therapy room too.',
-      audience: 'Black men who want a Black male therapist',
-      cost: 'Accepts insurance — many options available',
-      goodFit: 'You want a therapist who looks like you and has walked a similar path.',
-      website: 'https://henryhealth.com',
-    },
-    {
-      id: 7,
-      category: 'Crisis Support',
-      name: 'Man Therapy',
-      description:
-        'A mental health resource designed specifically for men, using humor and straight talk to break through stigma.',
-      audience: 'Men looking for straightforward mental health tools',
-      cost: 'Free',
-      goodFit: 'You want practical, down-to-earth tools to check in on your well-being.',
-      website: 'https://mantherapy.org',
-    },
-    {
-      id: 8,
-      category: 'Youth Services',
-      name: 'The Steve Fund',
-      description:
-        'Focused on the mental health of young people of color. Programs, crisis support, and resources designed for the next generation.',
-      audience: 'Young people of color (ages 15-25)',
-      cost: 'Free',
-      goodFit: 'You want resources built specifically by and for youth of color.',
-      website: 'https://www.stevefund.org',
-    },
-    {
-      id: 9,
-      category: 'For Youth',
-      subCategory: 'Therapy & Counseling',
-      name: 'Teen Health Connection',
-      description:
-        'Providing adolescent-focused healthcare including mental health counseling, support groups, and wellness education for teens in Dallas.',
-      audience: 'Teens (ages 12-18) in the Dallas area needing mental health support',
-      cost: 'Sliding scale — accepts most insurance',
-      goodFit:
-        "You're a teen looking for a safe space to talk about what you're going through, or a parent seeking support for your teen.",
-      website: 'https://www.teenhealthconnection.org/',
-    },
-  ]
+  interface ResourceListResponse {
+    items: ResourceRecord[]
+    total: number
+    page: number
+    perPage: number
+  }
 
-  const paged = computed(() => resources.slice((page.value - 1) * perPage, page.value * perPage))
+  // Free-text fields hit the API on every keystroke otherwise; wait for a pause.
+  const debouncedKeyword = ref('')
+  const debouncedZip = ref('')
+  let debounceTimer: ReturnType<typeof setTimeout> | undefined
+
+  watch([keyword, zip], () => {
+    clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(applyTextFilters, 300)
+  })
+
+  function applyTextFilters() {
+    clearTimeout(debounceTimer)
+    debouncedKeyword.value = keyword.value
+    debouncedZip.value = zip.value
+  }
+
+  onBeforeUnmount(() => clearTimeout(debounceTimer))
+
+  // Any filter change returns to the first page of results.
+  watch(
+    [debouncedKeyword, debouncedZip, specialty, costFilter, contactFilter, careType, selected],
+    () => {
+      page.value = 1
+    }
+  )
+
+  const resourceQuery = computed(() => ({
+    q: debouncedKeyword.value,
+    zip: debouncedZip.value,
+    specialty: specialty.value,
+    cost: costFilter.value,
+    contact: contactFilter.value,
+    careType: careType.value,
+    concerns: JSON.stringify(selected.value),
+    page: page.value,
+    perPage,
+  }))
+
+  // useFetch re-runs when the query changes and cancels any in-flight request,
+  // so a slow earlier response can never overwrite newer results.
+  const { data: resourceData } = await useFetch<ResourceListResponse>('/api/resource', {
+    query: resourceQuery,
+  })
+
+  const paged = computed(() => resourceData.value?.items ?? [])
+  const totalResources = computed(() => resourceData.value?.total ?? 0)
 
   const guides = [
     {
@@ -339,12 +297,27 @@
             class="flex-1"
             :ui="fieldUi"
           />
-          <UButton class="bg-forest text-paper hover:bg-forest-deep">Search</UButton>
+          <UButton class="bg-forest text-paper hover:bg-forest-deep" @click="applyTextFilters">
+            Search
+          </UButton>
         </div>
-        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <UInput v-model="zip" placeholder="ZIP code" :ui="fieldUi" />
           <USelect v-model="specialty" :items="specialties" :ui="fieldUi" />
-          <USelect v-model="insurance" :items="insuranceOptions" :ui="fieldUi" />
+          <USelect
+            v-model="costFilter"
+            :items="costOptions"
+            value-key="value"
+            label-key="label"
+            :ui="fieldUi"
+          />
+          <USelect
+            v-model="contactFilter"
+            :items="contactOptions"
+            value-key="value"
+            label-key="label"
+            :ui="fieldUi"
+          />
           <USelect v-model="careType" :items="careTypes" :ui="fieldUi" />
         </div>
 
@@ -417,7 +390,7 @@
     </div>
 
     <section class="mx-auto mt-8 max-w-6xl px-4 pb-12 sm:px-6">
-      <p class="text-sm text-ink-muted">Showing {{ paged.length }} of {{ resources.length }}</p>
+      <p class="text-sm text-ink-muted">Showing {{ paged.length }} of {{ totalResources }}</p>
 
       <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <article
@@ -497,15 +470,22 @@
           </div>
 
           <div class="mt-auto flex gap-2 pt-4">
-            <UButton :to="item.website" target="_blank" variant="outline" color="primary" size="sm">
+            <UButton
+              v-if="item.website"
+              :to="item.website"
+              target="_blank"
+              variant="outline"
+              color="primary"
+              size="sm"
+            >
               Website
             </UButton>
           </div>
         </article>
       </div>
 
-      <div v-if="resources.length > perPage" class="mt-8 flex justify-center">
-        <UPagination v-model:page="page" :total="resources.length" :items-per-page="perPage" />
+      <div v-if="totalResources > perPage" class="mt-8 flex justify-center">
+        <UPagination v-model:page="page" :total="totalResources" :items-per-page="perPage" />
       </div>
     </section>
 
