@@ -10,5 +10,6 @@ export default defineVitestConfig({
     // Fail the run if no tests are found, so an empty/broken suite can never
     // pass silently in a merge request.
     passWithNoTests: false,
+    hookTimeout: 30000,
   },
 })

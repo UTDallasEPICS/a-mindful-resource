@@ -1,9 +1,8 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import nodemailer from 'nodemailer'
 import { db } from './db'
 import { env } from './env'
-import { buildVerificationEmailHtml, getVerificationFromAddress } from './email'
+import { buildVerificationEmailHtml, getVerificationFromAddress, sendEmail } from './email'
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -22,20 +21,11 @@ export const auth = betterAuth({
         : `${env.BETTER_AUTH_URL}/api/auth/verify-email?token=${token}&callbackURL=${encodeURIComponent('/')}`
 
       try {
-        const transporter = nodemailer.createTransport({
-          host: env.EMAIL_HOST || 'localhost',
-          port: 587,
-          secure: false,
-          auth: {
-            user: env.EMAIL_USER || '',
-            pass: (env.EMAIL_PASS || '').replace(/\s+/g, ''),
-          },
-        })
-
-        await transporter.sendMail({
+        await sendEmail({
           from: getVerificationFromAddress(env.EMAIL_FROM),
           to: user.email,
           subject: 'Verify your email - A Mindful Resource',
+          text: `Verify your email - A Mindful Resource\n\nHello ${user.name || 'there'},\n\nVerify: ${verificationUrl}\n`,
           html: buildVerificationEmailHtml(user.name, verificationUrl),
         })
         console.log(`[auth] Verification email successfully sent to ${user.email}`)

@@ -1,4 +1,12 @@
-import { sqliteTable, text, integer, index, primaryKey, check } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable,
+  text,
+  integer,
+  index,
+  primaryKey,
+  uniqueIndex,
+  check,
+} from 'drizzle-orm/sqlite-core'
 import { createSelectSchema, createInsertSchema } from 'drizzle-zod'
 import { relations, sql } from 'drizzle-orm'
 
@@ -7,6 +15,8 @@ export const villageRoles = ['wellness', 'coach', 'faith_leader', 'clinician'] a
 export const contactMethods = ['email', 'phone'] as const
 export const villageAvailabilities = ['available', 'unavailable'] as const
 export const applicationStatuses = ['pending', 'approved', 'rejected'] as const
+export const eventRegistrationTypes = ['native', 'external', 'none'] as const
+export const eventRsvpStatuses = ['confirmed', 'cancelled'] as const
 
 export const user = sqliteTable('user', {
   id: text('id')
@@ -143,12 +153,6 @@ export const villageMemberRole = sqliteTable(
   ]
 )
 
-export const userRelations = relations(user, ({ one, many }) => ({
-  sessions: many(session),
-  accounts: many(account),
-  villageMember: one(villageMember, { fields: [user.id], references: [villageMember.userId] }),
-}))
-
 export const sessionRelations = relations(session, ({ one }) => ({
   user: one(user, { fields: [session.userId], references: [user.id] }),
 }))
@@ -184,27 +188,94 @@ export const selectVillageMemberRoleSchema = createSelectSchema(villageMemberRol
 export const insertVillageMemberRoleSchema = createInsertSchema(villageMemberRole)
 
 // Events table
-export const events = sqliteTable('events', {
-  id: text('id')
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
+export const events = sqliteTable(
+  'events',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    title: text('title').notNull(),
+    category: text('category').notNull().default('Community'),
+    description: text('description'),
+    date: integer('date', { mode: 'timestamp' }).notNull(),
+    location: text('location').notNull(),
+    status: text('status', { enum: ['Draft', 'Published'] })
+      .notNull()
+      .default('Draft'),
+    registrationType: text('registrationType', { enum: eventRegistrationTypes })
+      .notNull()
+      .default('native'),
+    capacity: integer('capacity'),
+    registrationUrl: text('registrationUrl'),
+    createdAt: integer('createdAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: integer('updatedAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    check('events_capacity_positive', sql`${table.capacity} IS NULL OR ${table.capacity} > 0`),
+  ]
+)
 
-  title: text('title').notNull(),
-  description: text('description'),
-  date: integer('date', { mode: 'timestamp' }).notNull(),
-  location: text('location').notNull(),
-  status: text('status', { enum: ['Draft', 'Published'] })
-    .notNull()
-    .default('Draft'),
-  eventbriteUrl: text('eventbriteUrl'),
+export const eventRsvps = sqliteTable(
+  'event_rsvps',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    eventId: text('eventId')
+      .notNull()
+      .references(() => events.id, { onDelete: 'restrict' }),
+    userId: text('userId').references(() => user.id, { onDelete: 'set null' }),
+    name: text('name').notNull(),
+    email: text('email').notNull(),
+    status: text('status', { enum: eventRsvpStatuses }).notNull().default('confirmed'),
+    cancellationTokenHash: text('cancellationTokenHash'),
+    createdAt: integer('createdAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: integer('updatedAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index('event_rsvps_eventId_idx').on(table.eventId),
+    index('event_rsvps_userId_idx').on(table.userId),
+    uniqueIndex('event_rsvps_active_email_unique')
+      .on(table.eventId, table.email)
+      .where(sql`${table.status} = 'confirmed'`),
+  ]
+)
 
-  createdAt: integer('createdAt', { mode: 'timestamp' })
-    .notNull()
-    .$defaultFn(() => new Date()),
+export const guestRsvpVerification = sqliteTable(
+  'guest_rsvp_verification',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    eventId: text('eventId')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    email: text('email').notNull(),
+    tokenHash: text('tokenHash').notNull().unique(),
+    expiresAt: integer('expiresAt', { mode: 'timestamp' }).notNull(),
+    createdAt: integer('createdAt', { mode: 'timestamp' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex('guest_rsvp_verification_event_email_unique').on(table.eventId, table.email),
+    index('guest_rsvp_verification_expiresAt_idx').on(table.expiresAt),
+  ]
+)
 
-  updatedAt: integer('updatedAt', { mode: 'timestamp' })
-    .notNull()
-    .$defaultFn(() => new Date()),
+export const eventRsvpRateLimit = sqliteTable('event_rsvp_rate_limit', {
+  keyHash: text('keyHash').primaryKey(),
+  windowStartedAt: integer('windowStartedAt', { mode: 'timestamp' }).notNull(),
+  attempts: integer('attempts').notNull(),
 })
 
 // Event validation schemas
@@ -292,3 +363,17 @@ export const selectLocationSchema = createSelectSchema(location)
 export const insertLocationSchema = createInsertSchema(location)
 export const selectSpecialtySchema = createSelectSchema(specialty)
 export const insertSpecialtySchema = createInsertSchema(specialty)
+
+export const eventsRelations = relations(events, ({ many }) => ({ rsvps: many(eventRsvps) }))
+
+export const eventRsvpsRelations = relations(eventRsvps, ({ one }) => ({
+  event: one(events, { fields: [eventRsvps.eventId], references: [events.id] }),
+  user: one(user, { fields: [eventRsvps.userId], references: [user.id] }),
+}))
+
+export const userRelations = relations(user, ({ one, many }) => ({
+  sessions: many(session),
+  accounts: many(account),
+  villageMember: one(villageMember, { fields: [user.id], references: [villageMember.userId] }),
+  eventRsvps: many(eventRsvps),
+}))

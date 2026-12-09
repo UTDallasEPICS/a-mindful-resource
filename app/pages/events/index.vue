@@ -1,28 +1,85 @@
 <script setup lang="ts">
+  import EventRsvpAction from '../../components/events/EventRsvpAction.vue'
+
   type EventItem = {
     id: string
     title: string
     category: string
-    date: string
-    time: string
+    date: string | Date
     location: string
-    description: string
-    image?: string
-    registrationUrl?: string
+    description: string | null
+    registrationType: 'native' | 'external' | 'none'
+    registrationUrl: string | null
+    capacity: number | null
+    confirmedCount: number
+    remainingCapacity: number | null
+    full: boolean
   }
 
   const {
     data: events,
     status: eventsStatus,
     error: eventsError,
-  } = await useFetch<EventItem[]>('/api/eventbrite/events', {
-    default: () => [],
+  } = await useFetch<EventItem[]>('/api/events', { default: () => [] })
+
+  const eventRail = ref<HTMLElement | null>(null)
+  const canScrollEventsLeft = ref(false)
+  const canScrollEventsRight = ref(false)
+  let eventRailResizeObserver: ResizeObserver | undefined
+
+  function updateEventRailControls() {
+    const rail = eventRail.value
+    if (!rail) return
+    canScrollEventsLeft.value = rail.scrollLeft > 1
+    canScrollEventsRight.value = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1
+  }
+
+  function scrollEvents(direction: -1 | 1) {
+    const rail = eventRail.value
+    if (!rail) return
+    rail.scrollBy({ left: direction * rail.clientWidth, behavior: 'smooth' })
+  }
+
+  onMounted(async () => {
+    await nextTick()
+    updateEventRailControls()
+    if (eventRail.value && typeof ResizeObserver !== 'undefined') {
+      eventRailResizeObserver = new ResizeObserver(updateEventRailControls)
+      eventRailResizeObserver.observe(eventRail.value)
+    }
   })
+
+  onBeforeUnmount(() => eventRailResizeObserver?.disconnect())
+
+  watch(
+    () => events.value?.length,
+    async () => {
+      await nextTick()
+      updateEventRailControls()
+    }
+  )
+
+  function formatEventDate(value: string | Date) {
+    return new Date(value).toLocaleString(undefined, {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    })
+  }
 
   const partnershipEmail = 'partnerships@amindfulresource.org'
 
   function inquiryLink(subject: string) {
     return `mailto:${partnershipEmail}?subject=${encodeURIComponent(subject)}`
+  }
+
+  function getEventImage(index: number) {
+    void index
+    return '/images/carefest/dominique-speech.jpg'
+  }
+
+  function getEventImageAlt(index: number) {
+    void index
+    return 'A Mindful Resource leader speaking at CareFest'
   }
 
   useHead({
@@ -63,16 +120,11 @@
           </div>
 
           <div class="overflow-hidden rounded-2xl border border-forest-line bg-forest-deep">
-            <!-- Replace this placeholder with an approved community photo -->
-            <div
-              class="flex aspect-[4/3] flex-col items-center justify-center gap-4 p-8 text-center"
-            >
-              <UIcon name="i-lucide-users-round" class="size-16 text-gold-light" />
-              <p class="font-serif text-2xl font-bold text-paper">Community. Connection. Care.</p>
-              <p class="max-w-xs text-sm leading-relaxed text-mist">
-                A place to gather, connect, and grow together.
-              </p>
-            </div>
+            <img
+              src="/images/carefest/care-before-crisis-team.jpg"
+              alt="A Mindful Resource CareFest team"
+              class="aspect-4/3 h-full w-full object-cover"
+            />
           </div>
         </div>
       </UContainer>
@@ -86,11 +138,37 @@
             What's Happening
           </p>
 
-          <h2 class="text-3xl font-bold text-forest-deep md:text-4xl">Upcoming Events</h2>
-
-          <p class="mt-3 max-w-2xl text-ink-muted">
-            Find an upcoming gathering and take the next step toward connection.
-          </p>
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <h2 class="text-3xl font-bold text-forest-deep md:text-4xl">Upcoming Events</h2>
+              <p class="mt-3 max-w-2xl text-ink-muted">
+                Find an upcoming gathering and take the next step toward connection.
+              </p>
+            </div>
+            <div
+              v-if="canScrollEventsLeft || canScrollEventsRight"
+              class="flex shrink-0 gap-1 sm:gap-2"
+            >
+              <UButton
+                color="neutral"
+                variant="outline"
+                size="sm"
+                icon="i-lucide-arrow-left"
+                aria-label="Scroll to earlier events"
+                :disabled="!canScrollEventsLeft"
+                @click="scrollEvents(-1)"
+              />
+              <UButton
+                color="neutral"
+                variant="outline"
+                size="sm"
+                icon="i-lucide-arrow-right"
+                aria-label="Scroll to later events"
+                :disabled="!canScrollEventsRight"
+                @click="scrollEvents(1)"
+              />
+            </div>
+          </div>
         </div>
 
         <div v-if="eventsStatus === 'pending'" class="text-ink-muted">
@@ -101,28 +179,25 @@
           Events are temporarily unavailable. Please check back soon.
         </p>
 
-        <div v-else-if="events?.length" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          v-else-if="events?.length"
+          ref="eventRail"
+          class="event-rail flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-3"
+          @scroll.passive="updateEventRailControls"
+        >
           <UCard
-            v-for="event in events"
+            v-for="(event, index) in events"
             :key="event.id"
-            class="overflow-hidden border border-line bg-cream-light"
+            class="event-tile h-full min-w-0 snap-start overflow-hidden border border-line bg-cream-light"
+            :ui="{ body: 'h-full p-4 sm:p-5' }"
           >
-            <div class="flex h-full flex-col gap-4">
-              <!-- Optional event image -->
-              <div v-if="event.image" class="aspect-video overflow-hidden rounded-lg bg-sage-light">
+            <div class="flex h-full flex-col gap-3">
+              <div class="h-40 shrink-0 overflow-hidden rounded-md bg-sage-light">
                 <img
-                  :src="event.image"
-                  :alt="event.title"
-                  class="h-full w-full object-cover"
-                  loading="lazy"
+                  :src="getEventImage(index)"
+                  :alt="getEventImageAlt(index)"
+                  class="h-full w-full object-cover object-[50%_32%]"
                 />
-              </div>
-
-              <div
-                v-else
-                class="flex aspect-video items-center justify-center rounded-lg bg-sage-light"
-              >
-                <UIcon name="i-lucide-calendar-heart" class="size-12 text-forest" />
               </div>
 
               <div>
@@ -130,11 +205,11 @@
                   {{ event.category }}
                 </UBadge>
 
-                <h3 class="mt-4 text-2xl font-bold text-forest-deep">
+                <h3 class="mt-3 text-xl font-bold text-forest-deep">
                   {{ event.title }}
                 </h3>
 
-                <p class="mt-3 leading-relaxed text-ink-muted">
+                <p v-if="event.description" class="mt-3 leading-relaxed text-ink-muted">
                   {{ event.description }}
                 </p>
               </div>
@@ -142,7 +217,7 @@
               <div class="space-y-3 text-sm text-ink">
                 <div class="flex items-start gap-2">
                   <UIcon name="i-lucide-calendar-days" class="mt-0.5 size-5 shrink-0 text-forest" />
-                  <span>{{ event.date }} · {{ event.time }}</span>
+                  <span>{{ formatEventDate(event.date) }}</span>
                 </div>
 
                 <div class="flex items-start gap-2">
@@ -153,32 +228,14 @@
 
               <div class="mt-auto flex flex-wrap gap-3 pt-3">
                 <UButton
-                  v-if="event.category === 'Bro Chill'"
+                  v-if="event.category.toLowerCase() === 'bro chill'"
                   to="/events/bro-chill"
                   color="primary"
                 >
                   Learn More
                 </UButton>
 
-                <UButton
-                  v-if="event.registrationUrl"
-                  :to="event.registrationUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  color="neutral"
-                  variant="outline"
-                >
-                  RSVP
-                </UButton>
-
-                <UButton
-                  v-else-if="event.category === 'Bro Chill'"
-                  to="/events/bro-chill#upcoming-circles"
-                  color="neutral"
-                  variant="outline"
-                >
-                  RSVP
-                </UButton>
+                <EventRsvpAction :event="event" />
               </div>
             </div>
           </UCard>
@@ -290,3 +347,30 @@
     </section>
   </div>
 </template>
+
+<style scoped>
+  .event-rail {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .event-tile {
+    flex: 0 0 100%;
+  }
+
+  @media (min-width: 640px) {
+    .event-tile {
+      flex-basis: calc((100% - 1rem) / 2);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .event-tile {
+      flex-basis: calc((100% - 2rem) / 3);
+    }
+  }
+
+  .event-rail::-webkit-scrollbar {
+    display: none;
+  }
+</style>
