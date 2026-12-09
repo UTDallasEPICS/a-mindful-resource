@@ -4,8 +4,6 @@ import { db } from '~~/server/utils/db'
 import { user } from '~~/server/db/schema'
 import { eq } from 'drizzle-orm'
 import { requireUser } from '~~/server/utils/session'
-import { fileTypeFromBuffer } from 'file-type'
-import { ALLOWED_IMAGE_MIME_TYPES, MAX_UPLOAD_BYTES, uploadRoot } from '~~/server/utils/uploads'
 
 export default defineEventHandler(async (event) => {
   // Auth is enforced by the gateway (server/middleware/auth.ts); requireUser
@@ -24,16 +22,12 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'File missing' })
   }
 
-  if (file.data.length > MAX_UPLOAD_BYTES) {
-    throw createError({ statusCode: 413, statusMessage: 'Image must be 5 MB or smaller' })
-  }
-
-  const detected = await fileTypeFromBuffer(file.data)
-  if (!detected || !ALLOWED_IMAGE_MIME_TYPES.includes(detected.mime)) {
-    throw createError({ statusCode: 415, statusMessage: 'Upload a PNG, JPEG, WebP, or GIF image' })
-  }
-
-  const dirPath = path.join(uploadRoot(), 'users', currentUser.id, 'images')
+  const dirPath = path.join(
+    process.env.UPLOAD_STORAGE_PATH || 'public/images',
+    'users',
+    currentUser.id,
+    'images'
+  )
 
   if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true })
@@ -47,16 +41,19 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Image already exists.' })
   }
 
-  // Promise API: the callback form isn't awaited, and a throw inside its
-  // callback is an uncaught exception that takes down the server.
-  await fs.promises.writeFile(filePath, file.data)
+  await fs.writeFile(filePath, file.data, (err) => {
+    if (err) throw err
+  })
 
   const imagePath = path.join('users', currentUser.id, 'images', randomImageId)
 
-  await db
+  const [updatedUser] = await db
     .update(user)
     .set({ image: imagePath, updatedAt: new Date() })
     .where(eq(user.id, currentUser.id))
+    .returning()
+
+  console.log(updatedUser)
 
   setResponseStatus(event, 201)
 

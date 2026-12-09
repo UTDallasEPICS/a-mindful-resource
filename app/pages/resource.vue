@@ -1,10 +1,6 @@
 <script setup lang="ts">
   import '~/assets/css/resource_page.css'
 
-  useHead({
-    title: 'Resources | A Mindful Resource',
-  })
-
   const tabs = [
     { id: 'guide', label: 'Guide' },
     { id: 'tool', label: 'Wellness Tool' },

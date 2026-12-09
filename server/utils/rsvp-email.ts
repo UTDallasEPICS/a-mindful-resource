@@ -1,6 +1,5 @@
 import { env } from './env'
 import { sendEmail } from './email'
-import { escapeHtml } from './html'
 
 interface RsvpEmail {
   to: string
@@ -8,6 +7,19 @@ interface RsvpEmail {
   heading: string
   paragraphs: string[]
   action?: { label: string; url: string }
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }
+    return entities[character] ?? character
+  })
 }
 
 export async function sendRsvpEmail(message: RsvpEmail) {

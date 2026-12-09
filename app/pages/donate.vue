@@ -102,16 +102,8 @@
       orientation="horizontal"
       :features="careFestStats"
     >
-      <!-- Arrows sit inside the slides; the default outside offset overflowed the page. -->
-      <UCarousel
-        v-slot="{ item }"
-        arrows
-        dots
-        :items="careFestImages"
-        autoplay
-        :ui="{ prev: 'start-3 sm:start-3', next: 'end-3 sm:end-3' }"
-      >
-        <NuxtImg :src="item.src" :alt="item.alt" loading="lazy" decoding="async" />
+      <UCarousel v-slot="{ item }" arrows dots :items="careFestImages" autoplay>
+        <NuxtImg :src="item" loading="lazy" decoding="async" />
       </UCarousel>
     </UPageSection>
 
@@ -173,12 +165,7 @@
           </UFormField>
 
           <UButton type="submit" label="Share" icon="i-heroicons-share" v-if="sharingExists" />
-          <UButton
-            type="submit"
-            label="Copy message"
-            icon="i-heroicons-document-duplicate"
-            v-else
-          />
+          <UButton type="submit" label="Copy message" icon="i-heroicons-copy" v-else />
         </UForm>
       </UCard>
     </UPageSection>
@@ -187,10 +174,6 @@
 
 <script lang="ts" setup>
   import type { BlogPostProps, ButtonProps, PageFeatureProps, RadioGroupItem } from '@nuxt/ui'
-
-  useHead({
-    title: 'Donate | A Mindful Resource',
-  })
 
   // Load givebutter script
   const givebutterLoaded = ref(false)
@@ -306,24 +289,15 @@
   ])
 
   const careFestImages = [
-    { src: '/images/carefest/free.jpg', alt: 'Speaker presenting free CareFest services on stage' },
-    {
-      src: '/images/carefest/vote.jpg',
-      alt: 'Volunteers with a Register to Vote sign at CareFest',
-    },
-    { src: '/images/carefest/food.jpg', alt: 'Food distribution at CareFest 2026' },
-    { src: '/images/carefest/dominique-speech.jpg', alt: 'Dominique speaking at CareFest 2026' },
-    { src: '/images/carefest/fist-bump.jpg', alt: 'Two attendees sharing a fist bump at CareFest' },
-    { src: '/images/carefest/cpr.jpg', alt: 'CPR training at CareFest 2026' },
-    {
-      src: '/images/carefest/bro-chill-speech.jpg',
-      alt: 'Bro Chill speaker addressing the CareFest crowd',
-    },
-    { src: '/images/carefest/circle.jpg', alt: 'Community circle conversation at CareFest 2026' },
-    {
-      src: '/images/carefest/speech-side-view.jpg',
-      alt: 'Speaker addressing attendees at CareFest 2026',
-    },
+    '/images/carefest/free.jpg',
+    '/images/carefest/vote.jpg',
+    '/images/carefest/food.jpg',
+    '/images/carefest/dominique-speech.jpg',
+    '/images/carefest/fist-bump.jpg',
+    '/images/carefest/cpr.jpg',
+    '/images/carefest/bro-chill-speech.jpg',
+    '/images/carefest/circle.jpg',
+    '/images/carefest/speech-side-view.jpg',
   ]
 
   // Four Ways Your Gift Moves (Programs)
@@ -333,13 +307,13 @@
       description:
         'Circles where Black men show up, speak real, and leave with brothers and resources.',
       image: '/images/carefest/bro-chill-group.jpg',
-      to: '/programs?program=bro-chill',
+      to: '/programs/bro-chill',
     },
     {
       title: 'Youth education',
       description: 'Coping skills and mental health basics for students, families, and schools.',
       image: '/images/carefest/torch-teens.jpg',
-      to: '/programs?program=real-talk-real-skills',
+      to: '/programs/school-programs',
     },
     {
       title: 'Community response',
@@ -353,7 +327,7 @@
       description:
         'Connecting neighbors to culturally aligned providers. We connect to care; we do not provide therapy.',
       image: '/images/carefest/resource-conversation.jpg',
-      to: '/programs?program=care-connections',
+      to: '/programs/care-connections',
     },
   ])
 
@@ -363,13 +337,13 @@
       title: 'Corporate & faith partners',
       description: 'Sponsor a program, workshop, or community health fair.',
       icon: 'i-heroicons-building-office-2',
-      to: 'mailto:info@amindfulresource.org?subject=Sponsorship',
+      to: '/sponsors',
     },
     {
       title: 'Volunteer',
       description: 'Help at community events, circles, and resource pop-ups.',
       icon: 'i-heroicons-user-group',
-      to: 'mailto:info@amindfulresource.org?subject=Volunteering',
+      to: '/volunteer',
     },
     {
       title: 'Mail a check',

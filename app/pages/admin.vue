@@ -1,10 +1,6 @@
 <script setup lang="ts">
   import { authClient } from '../utils/auth-client'
 
-  useHead({
-    title: 'Admin | A Mindful Resource',
-  })
-
   const session = authClient.useSession()
   const router = useRouter()
 

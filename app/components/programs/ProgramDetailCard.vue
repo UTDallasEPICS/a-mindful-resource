@@ -6,10 +6,6 @@
   import BroChillFacilitatorModal from './BroChillFacilitatorModal.vue'
   import BroChillCheckinModal from './BroChillCheckinModal.vue'
 
-  // The template renders the card plus sibling modals, so forward attrs such as
-  // class to the card explicitly.
-  defineOptions({ inheritAttrs: false })
-
   const props = defineProps<{
     program: Program
   }>()
@@ -90,7 +86,7 @@
 </script>
 
 <template>
-  <UCard v-bind="$attrs" class="border border-line bg-cream-light">
+  <UCard class="border border-line bg-cream-light">
     <!-- Header with Program Info and optional top-right "Visit Website" button -->
     <template #header>
       <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
