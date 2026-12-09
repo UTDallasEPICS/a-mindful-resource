@@ -17,7 +17,7 @@ function createInMemoryServicesDb() {
   const sqlite = new Database(':memory:')
   sqlite.pragma('foreign_keys = ON')
   const migrationSql = fs.readFileSync(
-    path.join(process.cwd(), 'drizzle', '0005_services_and_resources.sql'),
+    path.join(process.cwd(), 'drizzle', '0006_services_and_resources.sql'),
     'utf8'
   )
   sqlite.exec(migrationSql)

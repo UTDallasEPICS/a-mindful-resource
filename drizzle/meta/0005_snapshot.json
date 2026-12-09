@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "300b7891-0e57-425f-ba45-e512e42d5994",
+  "id": "5b853b9c-d4c4-4afd-9cda-3bc5323dff0b",
   "prevId": "9094ab2d-0a1e-4058-b47d-f6dbbf29250e",
   "tables": {
     "account": {
@@ -481,75 +481,15 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "location": {
-      "name": "location",
+    "resources": {
+      "name": "resources",
       "columns": {
         "id": {
           "name": "id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": true,
           "notNull": true,
-          "autoincrement": false
-        },
-        "location": {
-          "name": "location",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "serviceId": {
-          "name": "serviceId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "location_serviceId_idx": {
-          "name": "location_serviceId_idx",
-          "columns": [
-            "serviceId"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "location_serviceId_services_id_fk": {
-          "name": "location_serviceId_services_id_fk",
-          "tableFrom": "location",
-          "tableTo": "services",
-          "columnsFrom": [
-            "serviceId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "services": {
-      "name": "services",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "phoneNumber": {
-          "name": "phoneNumber",
-          "type": "text(10)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
+          "autoincrement": true
         },
         "name": {
           "name": "name",
@@ -558,18 +498,11 @@
           "notNull": true,
           "autoincrement": false
         },
-        "URL": {
-          "name": "URL",
+        "category": {
+          "name": "category",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
         "description": {
@@ -579,65 +512,61 @@
           "notNull": true,
           "autoincrement": false
         },
-        "operatingHours": {
-          "name": "operatingHours",
+        "audience": {
+          "name": "audience",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "default": "'Call for hours'"
+          "autoincrement": false
         },
-        "license_credentials": {
-          "name": "license_credentials",
+        "cost": {
+          "name": "cost",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "default": "'Organization'"
+          "autoincrement": false
         },
-        "availability": {
-          "name": "availability",
+        "good_fit": {
+          "name": "good_fit",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "default": "'yes'"
+          "autoincrement": false
         },
-        "insuranceAccepted": {
-          "name": "insuranceAccepted",
-          "type": "integer",
+        "phone_number": {
+          "name": "phone_number",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false,
-          "default": false
+          "autoincrement": false
         },
-        "lowCost": {
-          "name": "lowCost",
-          "type": "integer",
+        "website": {
+          "name": "website",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false,
-          "default": false
+          "autoincrement": false
         },
-        "virtual": {
-          "name": "virtual",
-          "type": "integer",
+        "city": {
+          "name": "city",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false,
-          "default": false
+          "autoincrement": false
+        },
+        "zip_code": {
+          "name": "zip_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {
-        "services_phone_digits_check": {
-          "name": "services_phone_digits_check",
-          "value": "\"services\".\"phoneNumber\" IS NULL OR (length(\"services\".\"phoneNumber\") = 10 AND \"services\".\"phoneNumber\" GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]')"
-        }
-      }
+      "checkConstraints": {}
     },
     "session": {
       "name": "session",
@@ -722,116 +651,6 @@
           "tableTo": "user",
           "columnsFrom": [
             "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "specialty": {
-      "name": "specialty",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "serviceId": {
-          "name": "serviceId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "race": {
-          "name": "race",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        },
-        "gender": {
-          "name": "gender",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        },
-        "lgbtq": {
-          "name": "lgbtq",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        },
-        "youth": {
-          "name": "youth",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        },
-        "adult": {
-          "name": "adult",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        },
-        "anxiety": {
-          "name": "anxiety",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        },
-        "trauma": {
-          "name": "trauma",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        },
-        "couplesCounseling": {
-          "name": "couplesCounseling",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        }
-      },
-      "indexes": {
-        "specialty_serviceId_idx": {
-          "name": "specialty_serviceId_idx",
-          "columns": [
-            "serviceId"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "specialty_serviceId_services_id_fk": {
-          "name": "specialty_serviceId_services_id_fk",
-          "tableFrom": "specialty",
-          "tableTo": "services",
-          "columnsFrom": [
-            "serviceId"
           ],
           "columnsTo": [
             "id"

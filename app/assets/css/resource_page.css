@@ -1,42 +1,20 @@
-@import 'tailwindcss';
-@import '@nuxt/ui';
-
-@theme {
-  --color-forest: #21483b;
-  --color-forest-deep: #193a30;
-  --color-forest-line: #36584c;
-  --color-sage: #8fa397;
-  --color-sage-light: #dce3de;
-  --color-gold: #c89545;
-  --color-gold-hover: #b98538;
-  --color-gold-light: #dfb56e;
-  --color-gold-deep: #866229;
-  --color-cream: #f2ede3;
-  --color-cream-light: #faf7f0;
-  --color-ink: #203a31;
-  --color-ink-muted: #56695f;
-  --color-line: #d8ddd8;
-  --color-paper: #fcfaf5;
-  --color-mist: #d7e0da;
-  --color-mist-muted: #aebdb5;
-
-  --color-filer-color: #a47dab;
-}
-
-.page {
+.res-page {
   max-width: 900px;
   margin: 0 auto;
   padding: 2rem 1rem;
 }
-.hero {
+
+.res-hero {
   text-align: center;
   padding: 3rem 0;
 }
-.hero p {
+
+.res-hero p {
   color: #666;
   margin: 0.5rem 0 1.5rem;
 }
-.btn {
+
+.res-btn {
   background: #4f46e5;
   color: white;
   border: none;
@@ -44,24 +22,29 @@
   border-radius: 8px;
   cursor: pointer;
 }
-.btn:hover {
+
+.res-btn:hover {
   background: #4338ca;
 }
-.section {
+
+.res-section {
   margin: 2rem 0;
 }
-.grid {
+
+.res-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
   margin-top: 1rem;
 }
-.card {
+
+.res-card {
   border: 1px solid #ddd;
   border-radius: 8px;
   padding: 1rem;
 }
-.footer {
+
+.res-footer {
   text-align: center;
   color: #888;
   margin-top: 3rem;
@@ -69,36 +52,170 @@
 }
 
 .search-card {
-  background: #faf7f0; /* cream-light */
-  border: 1px solid #d8ddd8; /* line */
-  border-radius: 1rem; /* rounded-2xl */
-  padding: 2rem; /* p-8 */
-  max-width: 64rem; /* max-w-5xl */
-  margin: 5rem auto 0; /* mt-20 mx-auto */
+  background: #faf7f0;
+  border: 1px solid #d8ddd8;
+  border-radius: 1rem;
+  padding: 2rem;
+  max-width: 64rem;
+  margin: 5rem auto 0;
 }
+
 .search-card h2 {
-  color: #193a30; /* forest-deep */
+  color: #193a30;
   font-family: Georgia, serif;
   font-size: 1.5rem;
 }
+
 .search-card p {
-  color: #56695f; /* ink-muted */
+  color: #56695f;
   font-size: 0.875rem;
   margin-top: 0.25rem;
 }
+
 .search-row {
   display: flex;
   gap: 0.75rem;
   margin-top: 1.25rem;
 }
+
 .search-row input {
   flex: 1;
 }
+
 .filter-row {
   display: grid;
   gap: 0.75rem;
   margin-top: 0.75rem;
   grid-template-columns: repeat(4, 1fr);
+}
+
+/* Eye-catching pagination controls (works with standard buttons or Nuxt UI pagination buttons) */
+.resource-page .pagination-bar,
+.resource-page .res-pagination,
+.resource-page nav[aria-label*='Pagination' i] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.resource-page .pagination-bar button,
+.resource-page .res-pagination button,
+.resource-page nav[aria-label*='Pagination' i] button {
+  min-width: 2.35rem;
+  height: 2.35rem;
+  padding: 0 0.7rem;
+  border-radius: 0.65rem;
+  border: 1.5px solid #193a30;
+  background: #faf7f0;
+  color: #193a30;
+  font-weight: 600;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.resource-page .pagination-bar button:hover:not(:disabled),
+.resource-page .res-pagination button:hover:not(:disabled),
+.resource-page nav[aria-label*='Pagination' i] button:hover:not(:disabled) {
+  background: #193a30;
+  color: #faf7f0;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(25, 58, 48, 0.16);
+}
+
+/* Prev / Next / First / Last buttons stand out even more */
+.resource-page .pagination-bar button[aria-label*='prev' i],
+.resource-page .pagination-bar button[aria-label*='next' i],
+.resource-page .pagination-bar button[aria-label*='first' i],
+.resource-page .pagination-bar button[aria-label*='last' i],
+.resource-page .res-pagination .page-prev,
+.resource-page .res-pagination .page-next,
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='prev' i],
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='next' i],
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='first' i],
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='last' i] {
+  background: #193a30;
+  color: #f3dfb0;
+  border-color: #193a30;
+  padding: 0 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(25, 58, 48, 0.18);
+}
+
+.resource-page .pagination-bar button[aria-label*='prev' i]:hover:not(:disabled),
+.resource-page .pagination-bar button[aria-label*='next' i]:hover:not(:disabled),
+.resource-page .pagination-bar button[aria-label*='first' i]:hover:not(:disabled),
+.resource-page .pagination-bar button[aria-label*='last' i]:hover:not(:disabled),
+.resource-page .res-pagination .page-prev:hover:not(:disabled),
+.resource-page .res-pagination .page-next:hover:not(:disabled),
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='prev' i]:hover:not(:disabled),
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='next' i]:hover:not(:disabled),
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='first' i]:hover:not(:disabled),
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='last' i]:hover:not(:disabled) {
+  background: #245244;
+  color: #ffeab8;
+  transform: translateY(-1px);
+}
+
+.resource-page .pagination-bar button:disabled,
+.resource-page .res-pagination button:disabled,
+.resource-page nav[aria-label*='Pagination' i] button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* "Learn and care for yourself" and "Read a guide, or try a wellness tool." in warm gold */
+.resource-page .learn-care-heading,
+.resource-page .learn-care-section h2,
+.resource-page .learn-care-section h3 {
+  color: #d4a349;
+  font-family: Georgia, serif;
+}
+
+.resource-page .learn-care-subtitle,
+.resource-page .learn-care-section > p,
+.resource-page .learn-care-heading + p {
+  color: #c69236;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+/* Larger "Guide" and "Wellness Tool" tabs */
+.resource-page .guide-wellness-tabs,
+.resource-page .learn-tabs,
+.resource-page [role='tablist'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.resource-page .guide-wellness-tabs button,
+.resource-page .guide-wellness-tabs [role='tab'],
+.resource-page .learn-tabs button,
+.resource-page .learn-tabs [role='tab'],
+.resource-page [role='tablist'] button,
+.resource-page [role='tablist'] [role='tab'] {
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding: 1rem 1.5rem;
+  border-radius: 0.75rem 0.75rem 0 0;
+  line-height: 1.3;
+  transition: all 0.18s ease;
+}
+
+.resource-page .guide-wellness-tabs [aria-selected='true'],
+.resource-page .learn-tabs [aria-selected='true'],
+.resource-page [role='tablist'] [aria-selected='true'] {
+  color: #193a30;
+  border-bottom: 3px solid #193a30;
+  background: rgba(25, 58, 48, 0.05);
 }
 
 .resource-page .section-divider {
@@ -110,8 +227,15 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
 @media (max-width: 640px) {
   .filter-row {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-wellness-tabs,
+  .learn-tabs,
+  [role='tablist'] {
     grid-template-columns: 1fr;
   }
 }

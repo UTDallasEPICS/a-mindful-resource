@@ -4,8 +4,8 @@ import { auth } from '~~/server/utils/auth'
 // endpoints (sign-in, email OTP, get-session, etc.) live under /api/auth.
 const PUBLIC_PREFIXES = ['/api/auth', '/api/health', '/api/village']
 
-// Read-only API paths that public pages (e.g. /events) call without a session.
-const PUBLIC_GET_PATHS = ['/api/events']
+// Read-only API paths that public pages (e.g. /events, /resource) call without a session.
+const PUBLIC_GET_PATHS = ['/api/events', '/api/resource']
 const PUBLIC_GET_PATH_PATTERNS = [/^\/api\/events\/[^/]+\/availability\/?$/]
 const PUBLIC_POST_PATH_PATTERNS = [/^\/api\/events\/[^/]+\/rsvp(?:\/(?:verify|cancel))?\/?$/]
 
