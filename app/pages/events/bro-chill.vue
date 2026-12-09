@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import EventRsvpAction from '../../components/events/EventRsvpAction.vue'
+
   const partnershipEmail = 'partnerships@amindfulresource.org' // Confirm with Dominique before deployment
 
   function inquiryLink(subject: string) {
@@ -47,7 +49,12 @@
       category: string
       date: string | Date
       location: string
+      registrationType: 'native' | 'external' | 'none'
       registrationUrl: string | null
+      capacity: number | null
+      confirmedCount: number
+      remainingCapacity: number | null
+      full: boolean
     }[]
   >('/api/events', { default: () => [] })
 
@@ -62,7 +69,12 @@
           timeStyle: 'short',
         }),
         location: e.location,
+        registrationType: e.registrationType,
         registrationUrl: e.registrationUrl,
+        capacity: e.capacity,
+        confirmedCount: e.confirmedCount,
+        remainingCapacity: e.remainingCapacity,
+        full: e.full,
       }))
   )
 
@@ -115,15 +127,12 @@
             </UButton>
           </div>
 
-          <div
-            class="flex aspect-[4/3] items-center justify-center rounded-2xl border border-forest-line bg-forest-deep p-8"
-          >
-            <div class="text-center">
-              <UIcon name="i-lucide-users-round" class="mx-auto mb-5 size-16 text-gold-light" />
-              <p class="font-serif text-3xl font-bold text-paper">Real Conversations.</p>
-              <p class="mt-2 font-serif text-3xl font-bold text-gold-light">Real Connection.</p>
-              <p class="mt-5 text-sm text-mist">A Bro Chill community space</p>
-            </div>
+          <div class="overflow-hidden rounded-2xl border border-forest-line bg-forest-deep">
+            <img
+              src="/images/carefest/bro-chill-group.jpg"
+              alt="Bro Chill community gathering at CareFest"
+              class="aspect-4/3 h-full w-full object-cover"
+            />
           </div>
         </div>
       </UContainer>
@@ -234,17 +243,9 @@
               </p>
             </div>
 
-            <UButton
-              v-if="circle.registrationUrl"
-              :to="circle.registrationUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              color="primary"
-              block
-              class="mt-6"
-            >
-              RSVP
-            </UButton>
+            <div class="mt-6">
+              <EventRsvpAction :event="circle" />
+            </div>
           </UCard>
         </div>
 

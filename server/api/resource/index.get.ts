@@ -113,7 +113,7 @@ function toStringArray(value: unknown): string[] {
       }
     }
     return trimmed
-      .split(/\|\||,/)
+      .split('||')
       .map((part) => part.trim())
       .filter(Boolean)
   }
@@ -231,11 +231,15 @@ export default defineEventHandler(async (event) => {
       }
 
       if (zip) {
+        // Resources without a ZIP are national or online, so they stay in the
+        // results; local ones must match the ZIP prefix the user typed.
         const itemZip = String(item.zipCode ?? '').toLowerCase()
-        if (!itemZip.includes(zip)) {
-          return null
+        if (itemZip) {
+          if (!itemZip.startsWith(zip)) {
+            return null
+          }
+          score += 4
         }
-        score += 4
       }
 
       if (

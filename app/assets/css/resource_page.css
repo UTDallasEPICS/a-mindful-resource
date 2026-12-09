@@ -90,9 +90,9 @@
 }
 
 /* Eye-catching pagination controls (works with standard buttons or Nuxt UI pagination buttons) */
-.pagination-bar,
-.res-pagination,
-nav[aria-label*='Pagination' i] {
+.resource-page .pagination-bar,
+.resource-page .res-pagination,
+.resource-page nav[aria-label*='Pagination' i] {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,9 +100,9 @@ nav[aria-label*='Pagination' i] {
   flex-wrap: wrap;
 }
 
-.pagination-bar button,
-.res-pagination button,
-nav[aria-label*='Pagination' i] button {
+.resource-page .pagination-bar button,
+.resource-page .res-pagination button,
+.resource-page nav[aria-label*='Pagination' i] button {
   min-width: 2.35rem;
   height: 2.35rem;
   padding: 0 0.7rem;
@@ -118,9 +118,9 @@ nav[aria-label*='Pagination' i] button {
     box-shadow 0.15s ease;
 }
 
-.pagination-bar button:hover:not(:disabled),
-.res-pagination button:hover:not(:disabled),
-nav[aria-label*='Pagination' i] button:hover:not(:disabled) {
+.resource-page .pagination-bar button:hover:not(:disabled),
+.resource-page .res-pagination button:hover:not(:disabled),
+.resource-page nav[aria-label*='Pagination' i] button:hover:not(:disabled) {
   background: #193a30;
   color: #faf7f0;
   transform: translateY(-1px);
@@ -128,16 +128,16 @@ nav[aria-label*='Pagination' i] button:hover:not(:disabled) {
 }
 
 /* Prev / Next / First / Last buttons stand out even more */
-.pagination-bar button[aria-label*='prev' i],
-.pagination-bar button[aria-label*='next' i],
-.pagination-bar button[aria-label*='first' i],
-.pagination-bar button[aria-label*='last' i],
-.res-pagination .page-prev,
-.res-pagination .page-next,
-nav[aria-label*='Pagination' i] button[aria-label*='prev' i],
-nav[aria-label*='Pagination' i] button[aria-label*='next' i],
-nav[aria-label*='Pagination' i] button[aria-label*='first' i],
-nav[aria-label*='Pagination' i] button[aria-label*='last' i] {
+.resource-page .pagination-bar button[aria-label*='prev' i],
+.resource-page .pagination-bar button[aria-label*='next' i],
+.resource-page .pagination-bar button[aria-label*='first' i],
+.resource-page .pagination-bar button[aria-label*='last' i],
+.resource-page .res-pagination .page-prev,
+.resource-page .res-pagination .page-next,
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='prev' i],
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='next' i],
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='first' i],
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='last' i] {
   background: #193a30;
   color: #f3dfb0;
   border-color: #193a30;
@@ -146,24 +146,24 @@ nav[aria-label*='Pagination' i] button[aria-label*='last' i] {
   box-shadow: 0 3px 8px rgba(25, 58, 48, 0.18);
 }
 
-.pagination-bar button[aria-label*='prev' i]:hover:not(:disabled),
-.pagination-bar button[aria-label*='next' i]:hover:not(:disabled),
-.pagination-bar button[aria-label*='first' i]:hover:not(:disabled),
-.pagination-bar button[aria-label*='last' i]:hover:not(:disabled),
-.res-pagination .page-prev:hover:not(:disabled),
-.res-pagination .page-next:hover:not(:disabled),
-nav[aria-label*='Pagination' i] button[aria-label*='prev' i]:hover:not(:disabled),
-nav[aria-label*='Pagination' i] button[aria-label*='next' i]:hover:not(:disabled),
-nav[aria-label*='Pagination' i] button[aria-label*='first' i]:hover:not(:disabled),
-nav[aria-label*='Pagination' i] button[aria-label*='last' i]:hover:not(:disabled) {
+.resource-page .pagination-bar button[aria-label*='prev' i]:hover:not(:disabled),
+.resource-page .pagination-bar button[aria-label*='next' i]:hover:not(:disabled),
+.resource-page .pagination-bar button[aria-label*='first' i]:hover:not(:disabled),
+.resource-page .pagination-bar button[aria-label*='last' i]:hover:not(:disabled),
+.resource-page .res-pagination .page-prev:hover:not(:disabled),
+.resource-page .res-pagination .page-next:hover:not(:disabled),
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='prev' i]:hover:not(:disabled),
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='next' i]:hover:not(:disabled),
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='first' i]:hover:not(:disabled),
+.resource-page nav[aria-label*='Pagination' i] button[aria-label*='last' i]:hover:not(:disabled) {
   background: #245244;
   color: #ffeab8;
   transform: translateY(-1px);
 }
 
-.pagination-bar button:disabled,
-.res-pagination button:disabled,
-nav[aria-label*='Pagination' i] button:disabled {
+.resource-page .pagination-bar button:disabled,
+.resource-page .res-pagination button:disabled,
+.resource-page nav[aria-label*='Pagination' i] button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
   transform: none;
@@ -171,37 +171,37 @@ nav[aria-label*='Pagination' i] button:disabled {
 }
 
 /* "Learn and care for yourself" and "Read a guide, or try a wellness tool." in warm gold */
-.learn-care-heading,
-.learn-care-section h2,
-.learn-care-section h3 {
+.resource-page .learn-care-heading,
+.resource-page .learn-care-section h2,
+.resource-page .learn-care-section h3 {
   color: #d4a349;
   font-family: Georgia, serif;
 }
 
-.learn-care-subtitle,
-.learn-care-section > p,
-.learn-care-heading + p {
+.resource-page .learn-care-subtitle,
+.resource-page .learn-care-section > p,
+.resource-page .learn-care-heading + p {
   color: #c69236;
   font-size: 1.05rem;
   font-weight: 500;
 }
 
 /* Larger "Guide" and "Wellness Tool" tabs */
-.guide-wellness-tabs,
-.learn-tabs,
-[role='tablist'] {
+.resource-page .guide-wellness-tabs,
+.resource-page .learn-tabs,
+.resource-page [role='tablist'] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
   margin-top: 1.25rem;
 }
 
-.guide-wellness-tabs button,
-.guide-wellness-tabs [role='tab'],
-.learn-tabs button,
-.learn-tabs [role='tab'],
-[role='tablist'] button,
-[role='tablist'] [role='tab'] {
+.resource-page .guide-wellness-tabs button,
+.resource-page .guide-wellness-tabs [role='tab'],
+.resource-page .learn-tabs button,
+.resource-page .learn-tabs [role='tab'],
+.resource-page [role='tablist'] button,
+.resource-page [role='tablist'] [role='tab'] {
   font-size: 1.15rem;
   font-weight: 700;
   padding: 1rem 1.5rem;
@@ -210,12 +210,16 @@ nav[aria-label*='Pagination' i] button:disabled {
   transition: all 0.18s ease;
 }
 
-.guide-wellness-tabs [aria-selected='true'],
-.learn-tabs [aria-selected='true'],
-[role='tablist'] [aria-selected='true'] {
+.resource-page .guide-wellness-tabs [aria-selected='true'],
+.resource-page .learn-tabs [aria-selected='true'],
+.resource-page [role='tablist'] [aria-selected='true'] {
   color: #193a30;
   border-bottom: 3px solid #193a30;
   background: rgba(25, 58, 48, 0.05);
+}
+
+.resource-page .section-divider {
+  border-color: #8f9c94 !important;
 }
 
 @media (max-width: 1024px) {

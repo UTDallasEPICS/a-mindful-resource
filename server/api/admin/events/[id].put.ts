@@ -1,7 +1,7 @@
 import { db } from '../../../utils/db'
-import { events } from '../../../db/schema'
+import { eventRsvps, events } from '../../../db/schema'
 import { eventInputSchema } from '../../../utils/event-validation'
-import { eq } from 'drizzle-orm'
+import { and, count, eq } from 'drizzle-orm'
 
 export default defineEventHandler(async (event) => {
   if (event.context.user?.role !== 'admin') {
@@ -19,11 +19,36 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const [updated] = await db
-    .update(events)
-    .set({ ...parsed.data, updatedAt: new Date() })
-    .where(eq(events.id, id))
-    .returning()
+  const updated = db.transaction((tx) => {
+    const current = tx.select().from(events).where(eq(events.id, id)).get()
+    if (!current) throw createError({ statusCode: 404, statusMessage: 'Event not found' })
+    const confirmedCount =
+      tx
+        .select({ total: count() })
+        .from(eventRsvps)
+        .where(and(eq(eventRsvps.eventId, id), eq(eventRsvps.status, 'confirmed')))
+        .get()?.total ?? 0
+
+    if (parsed.data.capacity !== null && parsed.data.capacity < confirmedCount) {
+      throw createError({
+        statusCode: 409,
+        statusMessage: 'Capacity cannot be lower than confirmed RSVPs',
+      })
+    }
+    if (confirmedCount > 0 && parsed.data.registrationType !== 'native') {
+      throw createError({
+        statusCode: 409,
+        statusMessage: 'Registration type cannot change while confirmed RSVPs exist',
+      })
+    }
+
+    return tx
+      .update(events)
+      .set({ ...parsed.data, updatedAt: new Date() })
+      .where(eq(events.id, id))
+      .returning()
+      .get()
+  })
 
   if (!updated) throw createError({ statusCode: 404, statusMessage: 'Event not found' })
   return updated
