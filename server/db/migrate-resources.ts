@@ -3,8 +3,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import Database from 'better-sqlite3'
-import { drizzle } from 'drizzle-orm/better-sqlite3'
+import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
 import * as schema from './schema'
+import { initialServices } from './services-seed-data'
 
 interface RawProvider {
   name: string
@@ -320,6 +321,10 @@ export async function buildMigratedResources(rootDir = process.cwd()): Promise<N
   const providersPath = path.join(clientRoot, 'src', 'routes', 'providers.tsx')
   const directoryPath = path.join(clientRoot, 'src', 'lib', 'resource-directory.ts')
 
+  if (!fs.existsSync(providersPath) || !fs.existsSync(directoryPath)) {
+    return initialServices
+  }
+
   const providersContent = fs.readFileSync(providersPath, 'utf8')
   const directoryContent = fs.readFileSync(directoryPath, 'utf8')
 
@@ -473,6 +478,80 @@ export async function buildMigratedResources(rootDir = process.cwd()): Promise<N
   return Array.from(merged.values())
 }
 
+export function seedServicesRecords(
+  sqlite: Database.Database,
+  db: BetterSQLite3Database<typeof schema>,
+  records: NormalizedRecord[]
+) {
+  const existingRows = db.select({ name: schema.services.name }).from(schema.services).all()
+  const existingKeys = new Set(existingRows.map((r) => normalizeKey(r.name)))
+
+  let insertedServices = 0
+  let insertedLocations = 0
+  let insertedSpecialties = 0
+  let skippedExisting = 0
+
+  const insertTx = sqlite.transaction(() => {
+    for (const rec of records) {
+      if (existingKeys.has(normalizeKey(rec.name))) {
+        skippedExisting++
+        continue
+      }
+
+      const serviceId = crypto.randomUUID()
+      db.insert(schema.services)
+        .values({
+          id: serviceId,
+          name: rec.name,
+          phoneNumber: rec.phoneNumber,
+          URL: rec.URL,
+          email: rec.email,
+          description: rec.description,
+          operatingHours: rec.operatingHours,
+          license_credentials: rec.license_credentials,
+          availability: rec.availability,
+          insuranceAccepted: rec.insuranceAccepted,
+          lowCost: rec.lowCost,
+          virtual: rec.virtual,
+        })
+        .run()
+      insertedServices++
+
+      for (const loc of rec.locations) {
+        db.insert(schema.location)
+          .values({
+            id: crypto.randomUUID(),
+            serviceId,
+            location: loc,
+          })
+          .run()
+        insertedLocations++
+      }
+
+      db.insert(schema.specialty)
+        .values({
+          id: crypto.randomUUID(),
+          serviceId,
+          ...rec.specialty,
+        })
+        .run()
+      insertedSpecialties++
+
+      existingKeys.add(normalizeKey(rec.name))
+    }
+  })
+
+  insertTx()
+
+  return {
+    totalSourceRecords: records.length,
+    insertedServices,
+    insertedLocations,
+    insertedSpecialties,
+    skippedExisting,
+  }
+}
+
 export async function runResourceMigration(dbPath?: string) {
   const connectionString =
     dbPath ?? (process.env.DATABASE_URL || 'file:./dev.db').replace('file:', '')
@@ -482,73 +561,7 @@ export async function runResourceMigration(dbPath?: string) {
 
   try {
     const records = await buildMigratedResources()
-    const existingRows = db.select({ name: schema.services.name }).from(schema.services).all()
-    const existingKeys = new Set(existingRows.map((r) => normalizeKey(r.name)))
-
-    let insertedServices = 0
-    let insertedLocations = 0
-    let insertedSpecialties = 0
-    let skippedExisting = 0
-
-    const insertTx = sqlite.transaction(() => {
-      for (const rec of records) {
-        if (existingKeys.has(normalizeKey(rec.name))) {
-          skippedExisting++
-          continue
-        }
-
-        const serviceId = crypto.randomUUID()
-        db.insert(schema.services)
-          .values({
-            id: serviceId,
-            name: rec.name,
-            phoneNumber: rec.phoneNumber,
-            URL: rec.URL,
-            email: rec.email,
-            description: rec.description,
-            operatingHours: rec.operatingHours,
-            license_credentials: rec.license_credentials,
-            availability: rec.availability,
-            insuranceAccepted: rec.insuranceAccepted,
-            lowCost: rec.lowCost,
-            virtual: rec.virtual,
-          })
-          .run()
-        insertedServices++
-
-        for (const loc of rec.locations) {
-          db.insert(schema.location)
-            .values({
-              id: crypto.randomUUID(),
-              serviceId,
-              location: loc,
-            })
-            .run()
-          insertedLocations++
-        }
-
-        db.insert(schema.specialty)
-          .values({
-            id: crypto.randomUUID(),
-            serviceId,
-            ...rec.specialty,
-          })
-          .run()
-        insertedSpecialties++
-
-        existingKeys.add(normalizeKey(rec.name))
-      }
-    })
-
-    insertTx()
-
-    return {
-      totalSourceRecords: records.length,
-      insertedServices,
-      insertedLocations,
-      insertedSpecialties,
-      skippedExisting,
-    }
+    return seedServicesRecords(sqlite, db, records)
   } finally {
     sqlite.close()
   }

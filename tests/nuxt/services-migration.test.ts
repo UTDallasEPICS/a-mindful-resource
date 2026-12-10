@@ -6,7 +6,13 @@ import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { eq } from 'drizzle-orm'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as schema from '../../server/db/schema'
-import { buildMigratedResources, cleanPhone10, inferInsuranceAccepted } from '../../server/db/migrate-resources'
+import {
+  buildMigratedResources,
+  cleanPhone10,
+  inferInsuranceAccepted,
+  seedServicesRecords,
+} from '../../server/db/migrate-resources'
+import { initialServices } from '../../server/db/services-seed-data'
 import {
   buildVerificationEmailHtml,
   DEFAULT_NOREPLY_EMAIL,
@@ -115,6 +121,26 @@ describe('services, location, and specialty schema & migration', () => {
     expect(inferInsuranceAccepted('Insurance: BCBS, Cigna, United, Aetna')).toBe(true)
     expect(inferInsuranceAccepted('Does not bill insurance. Sliding scale available.')).toBe(false)
     expect(inferInsuranceAccepted('Up to 8 free therapy sessions — no insurance needed')).toBe(false)
+  })
+
+  it('seeds all initialServices idempotently into services, location, and specialty without legacy folder', async () => {
+    const fallbackRecords = await buildMigratedResources(path.join(process.cwd(), 'non-existent-dir'))
+    expect(fallbackRecords).toHaveLength(initialServices.length)
+    expect(initialServices.length).toBeGreaterThan(200)
+
+    const { sqlite, db } = createInMemoryServicesDb()
+
+    const first = seedServicesRecords(sqlite, db, initialServices)
+    expect(first.insertedServices).toBe(initialServices.length)
+    expect(first.insertedSpecialties).toBe(initialServices.length)
+    expect(first.insertedLocations).toBeGreaterThanOrEqual(initialServices.length)
+    expect(first.skippedExisting).toBe(0)
+
+    const second = seedServicesRecords(sqlite, db, initialServices)
+    expect(second.insertedServices).toBe(0)
+    expect(second.skippedExisting).toBe(initialServices.length)
+
+    sqlite.close()
   })
 
   const hasLegacyClientCode = fs.existsSync(

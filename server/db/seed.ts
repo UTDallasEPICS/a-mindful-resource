@@ -4,6 +4,8 @@ import { drizzle } from 'drizzle-orm/better-sqlite3'
 import * as schema from './schema'
 import { hashPassword } from 'better-auth/crypto'
 import { initialResources } from './resource-seed-data'
+import { initialServices } from './services-seed-data'
+import { seedServicesRecords } from './migrate-resources'
 
 const connectionString = process.env.DATABASE_URL!.replace('file:', '')
 const sqlite = new Database(connectionString)
@@ -242,6 +244,9 @@ async function main() {
       console.log(`Resource "${r.name}" already exists, skipping.`)
     }
   }
+
+  const servicesSummary = seedServicesRecords(sqlite, db, initialServices)
+  console.log('Seeded services/location/specialty:', servicesSummary)
 
   console.log('Seeding finished.')
 }
