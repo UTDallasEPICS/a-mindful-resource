@@ -1,5 +1,5 @@
 import { db } from '~~/server/utils/db'
-import { resources } from '~~/server/db/schema'
+import { location, resources, services, specialty } from '~~/server/db/schema'
 
 interface ResourceRow {
   id: string | number
@@ -17,6 +17,10 @@ interface ResourceRow {
   zipCode?: string | null
   zip_code?: string | null
 }
+
+type ServiceRow = typeof services.$inferSelect
+type LocationRow = typeof location.$inferSelect
+type SpecialtyRow = typeof specialty.$inferSelect
 
 const CONCERN_ALIAS_GROUPS: Array<{ match: string; keywords: string[]; showAll?: boolean }> = [
   {
@@ -140,6 +144,153 @@ function expandConcernKeywords(concernLabel: string): { keywords: string[]; show
   }
 }
 
+function formatPhone10(digits: string | null | undefined): string | null {
+  if (!digits) return null
+  const clean = digits.replace(/\D/g, '')
+  if (clean.length === 10) {
+    return `(${clean.slice(0, 3)}) ${clean.slice(3, 6)}-${clean.slice(6)}`
+  }
+  return digits.trim() || null
+}
+
+function extractZipCodes(locations: string[]): string[] {
+  const zips: string[] = []
+  for (const loc of locations) {
+    const matches = loc.match(/\b\d{5}\b/g)
+    if (matches) {
+      for (const z of matches) {
+        if (!zips.includes(z)) zips.push(z)
+      }
+    }
+  }
+  return zips
+}
+
+function buildServiceCostLabel(row: ServiceRow): string {
+  if (row.insuranceAccepted && row.lowCost) {
+    return 'Accepts insurance · Low-cost / sliding scale'
+  }
+  if (row.insuranceAccepted) {
+    return 'Accepts insurance'
+  }
+  if (row.lowCost) {
+    return 'Low-cost / sliding scale'
+  }
+  return 'Contact for pricing'
+}
+
+function buildServiceAudience(spec: SpecialtyRow | undefined, row: ServiceRow): string {
+  const parts: string[] = []
+  if (spec?.youth) parts.push('Youth & teens')
+  if (spec?.adult) parts.push('Adults')
+  if (spec?.couplesCounseling) parts.push('Couples')
+  if (spec?.lgbtq) parts.push('LGBTQ+')
+  if (spec?.race) parts.push('Culturally responsive / BIPOC')
+  if (spec?.gender) parts.push('Gender-specific support')
+  if (parts.length === 0) {
+    parts.push('Individuals & families')
+  }
+  if (row.virtual) {
+    parts.push('Telehealth / Online')
+  }
+  return parts.join(' · ')
+}
+
+function buildServiceGoodFit(
+  spec: SpecialtyRow | undefined,
+  row: ServiceRow,
+  locations: string[]
+): string {
+  const needs: string[] = []
+  if (spec?.anxiety) needs.push('anxiety or stress support')
+  if (spec?.trauma) needs.push('trauma recovery')
+  if (spec?.couplesCounseling) needs.push('couples or relationship counseling')
+  if (spec?.lgbtq) needs.push('LGBTQ+ affirming care')
+  if (spec?.youth) needs.push('youth or family support')
+  if (spec?.race) needs.push('culturally responsive care')
+  if (spec?.gender) needs.push('gender-specific support')
+
+  const formatParts: string[] = []
+  if (row.virtual) {
+    formatParts.push('virtual/online sessions')
+  }
+  const physicalLocations = locations.filter((l) => !/^online/i.test(l.trim()))
+  if (physicalLocations.length > 0) {
+    formatParts.push(`in-person care (${physicalLocations[0]})`)
+  }
+
+  const allParts = [...needs, ...formatParts]
+  if (allParts.length === 0) {
+    return 'You are looking for mental health or wellness support.'
+  }
+  return `You are looking for ${allParts.join(', ')}.`
+}
+
+function buildSpecialtyKeywords(spec: SpecialtyRow | undefined): string[] {
+  if (!spec) return []
+  const keywords: string[] = []
+  if (spec.anxiety) keywords.push('anxiety', 'stress')
+  if (spec.trauma) keywords.push('trauma')
+  if (spec.couplesCounseling) keywords.push('couples counseling', 'couples', 'relationship')
+  if (spec.lgbtq) keywords.push('lgbtq', 'lgbtq+', 'queer')
+  if (spec.youth) keywords.push('youth', 'teen', 'child', 'children')
+  if (spec.adult) keywords.push('adult', 'adults')
+  if (spec.race) keywords.push('race', 'bipoc', 'culturally responsive')
+  if (spec.gender) keywords.push('gender')
+  return keywords
+}
+
+function normalizeService(
+  row: ServiceRow,
+  serviceLocations: string[],
+  spec: SpecialtyRow | undefined
+) {
+  const phoneNumber = formatPhone10(row.phoneNumber)
+  const website = row.URL ?? null
+  const cost = buildServiceCostLabel(row)
+  const audience = buildServiceAudience(spec, row)
+  const goodFit = buildServiceGoodFit(spec, row, serviceLocations)
+  const category = row.license_credentials?.trim() || 'Support Service'
+  const zipCodes = extractZipCodes(serviceLocations)
+  const physicalCity =
+    serviceLocations.find((l) => !/^online/i.test(l.trim())) ?? serviceLocations[0] ?? null
+  const specialtyKeywords = buildSpecialtyKeywords(spec)
+  const careKeywords = row.virtual ? ['virtual', 'online', 'telehealth'] : ['in person', 'local']
+
+  return {
+    id: String(row.id),
+    name: row.name,
+    category,
+    description: row.description,
+    audience,
+    cost,
+    goodFit,
+    phoneNumber,
+    website,
+    city: physicalCity,
+    zipCode: zipCodes[0] ?? null,
+    _zipCodes: zipCodes,
+    _titleLower: row.name.toLowerCase(),
+    _descLower: row.description.toLowerCase(),
+    _costLower: cost.toLowerCase(),
+    _hasPhone: Boolean(phoneNumber && phoneNumber.trim().length > 0),
+    _hasWebsite: Boolean(website && website.trim().length > 0),
+    _secondaryLower: [
+      category,
+      audience,
+      cost,
+      goodFit,
+      row.operatingHours ?? '',
+      ...serviceLocations,
+      ...zipCodes,
+      ...specialtyKeywords,
+      ...careKeywords,
+    ]
+      .join(' ')
+      .toLowerCase(),
+  }
+}
+
 function normalizeResource(row: ResourceRow) {
   const phoneNumber = row.phoneNumber ?? row.phone_number ?? null
   const goodFit = row.goodFit ?? row.good_fit ?? ''
@@ -159,6 +310,7 @@ function normalizeResource(row: ResourceRow) {
     website,
     city: row.city ?? null,
     zipCode,
+    _zipCodes: zipCode ? [zipCode] : [],
     _titleLower: String(row.name ?? '').toLowerCase(),
     _descLower: String(row.description ?? '').toLowerCase(),
     _costLower: cost.toLowerCase(),
@@ -186,7 +338,7 @@ export default defineEventHandler(async (event) => {
   const zip = String(query.zip ?? '')
     .trim()
     .toLowerCase()
-  const specialty = String(query.specialty ?? '').trim()
+  const specialtyFilter = String(query.specialty ?? '').trim()
   const costFilter = String(query.cost ?? '')
     .trim()
     .toLowerCase()
@@ -205,8 +357,54 @@ export default defineEventHandler(async (event) => {
   const perPage =
     Number.isFinite(parsedPerPage) && parsedPerPage > 0 ? Math.min(parsedPerPage, 100) : 6
 
-  const rawRows = (await db.select().from(resources)) as ResourceRow[]
-  const normalized = rawRows.map(normalizeResource)
+  const normalized: Array<ReturnType<typeof normalizeService>> = []
+  const seenNames = new Set<string>()
+
+  try {
+    const [serviceRows, locationRows, specialtyRows] = await Promise.all([
+      db.select().from(services) as Promise<ServiceRow[]>,
+      db.select().from(location) as Promise<LocationRow[]>,
+      db.select().from(specialty) as Promise<SpecialtyRow[]>,
+    ])
+
+    const locationsByService = new Map<string, string[]>()
+    for (const loc of locationRows) {
+      const list = locationsByService.get(loc.serviceId) ?? []
+      list.push(loc.location)
+      locationsByService.set(loc.serviceId, list)
+    }
+
+    const specialtyByService = new Map<string, SpecialtyRow>()
+    for (const spec of specialtyRows) {
+      specialtyByService.set(spec.serviceId, spec)
+    }
+
+    for (const svc of serviceRows) {
+      const item = normalizeService(
+        svc,
+        locationsByService.get(svc.id) ?? [],
+        specialtyByService.get(svc.id)
+      )
+      normalized.push(item)
+      seenNames.add(item._titleLower.trim())
+    }
+  } catch {
+    // services table may not exist in minimal test databases
+  }
+
+  try {
+    const rawRows = (await db.select().from(resources)) as ResourceRow[]
+    for (const row of rawRows) {
+      const item = normalizeResource(row)
+      const key = item._titleLower.trim()
+      if (!seenNames.has(key)) {
+        normalized.push(item)
+        seenNames.add(key)
+      }
+    }
+  } catch {
+    // resources table may not be migrated if services migration was run standalone
+  }
 
   const expandedConcerns = selectedConcerns.map(expandConcernKeywords)
   const hasUnsureOption = expandedConcerns.some((c) => c.showAll)
@@ -233,9 +431,9 @@ export default defineEventHandler(async (event) => {
       if (zip) {
         // Resources without a ZIP are national or online, so they stay in the
         // results; local ones must match the ZIP prefix the user typed.
-        const itemZip = String(item.zipCode ?? '').toLowerCase()
-        if (itemZip) {
-          if (!itemZip.startsWith(zip)) {
+        if (item._zipCodes.length > 0) {
+          const matchesZip = item._zipCodes.some((z) => z.toLowerCase().startsWith(zip))
+          if (!matchesZip) {
             return null
           }
           score += 4
@@ -243,11 +441,11 @@ export default defineEventHandler(async (event) => {
       }
 
       if (
-        specialty &&
-        specialty.toLowerCase() !== 'any specialty' &&
-        specialty.toLowerCase() !== 'any'
+        specialtyFilter &&
+        specialtyFilter.toLowerCase() !== 'any specialty' &&
+        specialtyFilter.toLowerCase() !== 'any'
       ) {
-        const target = specialty.toLowerCase()
+        const target = specialtyFilter.toLowerCase()
         const inTitle = item._titleLower.includes(target)
         const inDesc = item._descLower.includes(target)
         const inSecondary = item._secondaryLower.includes(target)
@@ -384,6 +582,7 @@ export default defineEventHandler(async (event) => {
 
   const items = scored.slice(startIndex, startIndex + perPage).map(({ item }) => {
     const {
+      _zipCodes,
       _titleLower,
       _descLower,
       _costLower,

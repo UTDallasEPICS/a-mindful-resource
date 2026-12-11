@@ -282,6 +282,88 @@ export const eventRsvpRateLimit = sqliteTable('event_rsvp_rate_limit', {
 export const selectEventSchema = createSelectSchema(events)
 export const insertEventSchema = createInsertSchema(events)
 
+// Services (mental health clinics, providers, and resources)
+export const services = sqliteTable(
+  'services',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    phoneNumber: text('phoneNumber', { length: 10 }),
+    name: text('name').notNull(),
+    URL: text('URL'),
+    email: text('email'),
+    description: text('description').notNull(),
+    operatingHours: text('operatingHours').notNull().default('Call for hours'),
+    license_credentials: text('license_credentials').notNull().default('Organization'),
+    availability: text('availability').notNull().default('yes'),
+    insuranceAccepted: integer('insuranceAccepted', { mode: 'boolean' }).default(false),
+    lowCost: integer('lowCost', { mode: 'boolean' }).default(false),
+    virtual: integer('virtual', { mode: 'boolean' }).default(false),
+  },
+  (table) => [
+    check(
+      'services_phone_digits_check',
+      sql`${table.phoneNumber} IS NULL OR (length(${table.phoneNumber}) = 10 AND ${table.phoneNumber} GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]')`
+    ),
+  ]
+)
+
+export const location = sqliteTable(
+  'location',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    location: text('location').notNull(),
+    serviceId: text('serviceId')
+      .notNull()
+      .references(() => services.id, { onDelete: 'cascade' }),
+  },
+  (table) => [index('location_serviceId_idx').on(table.serviceId)]
+)
+
+export const specialty = sqliteTable(
+  'specialty',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    serviceId: text('serviceId')
+      .notNull()
+      .references(() => services.id, { onDelete: 'cascade' }),
+    race: integer('race', { mode: 'boolean' }).default(false),
+    gender: integer('gender', { mode: 'boolean' }).default(false),
+    lgbtq: integer('lgbtq', { mode: 'boolean' }).default(false),
+    youth: integer('youth', { mode: 'boolean' }).default(false),
+    adult: integer('adult', { mode: 'boolean' }).default(false),
+    anxiety: integer('anxiety', { mode: 'boolean' }).default(false),
+    trauma: integer('trauma', { mode: 'boolean' }).default(false),
+    couplesCounseling: integer('couplesCounseling', { mode: 'boolean' }).default(false),
+  },
+  (table) => [index('specialty_serviceId_idx').on(table.serviceId)]
+)
+
+export const servicesRelations = relations(services, ({ many, one }) => ({
+  locations: many(location),
+  specialty: one(specialty, { fields: [services.id], references: [specialty.serviceId] }),
+}))
+
+export const locationRelations = relations(location, ({ one }) => ({
+  service: one(services, { fields: [location.serviceId], references: [services.id] }),
+}))
+
+export const specialtyRelations = relations(specialty, ({ one }) => ({
+  service: one(services, { fields: [specialty.serviceId], references: [services.id] }),
+}))
+
+export const selectServiceSchema = createSelectSchema(services)
+export const insertServiceSchema = createInsertSchema(services)
+export const selectLocationSchema = createSelectSchema(location)
+export const insertLocationSchema = createInsertSchema(location)
+export const selectSpecialtySchema = createSelectSchema(specialty)
+export const insertSpecialtySchema = createInsertSchema(specialty)
+
 export const eventsRelations = relations(events, ({ many }) => ({ rsvps: many(eventRsvps) }))
 
 export const eventRsvpsRelations = relations(eventRsvps, ({ one }) => ({

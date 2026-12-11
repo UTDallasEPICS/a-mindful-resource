@@ -43,6 +43,13 @@
       "when": 1796850942490,
       "tag": "0005_resources",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796851479087,
+      "tag": "0006_services_and_resources",
+      "breakpoints": true
     }
   ]
 }
