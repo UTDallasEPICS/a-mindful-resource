@@ -26,3 +26,4 @@ logs
 /prisma/generated
 /dev.db
 /a-mindful-resource-inc/
+/dev-current.db
